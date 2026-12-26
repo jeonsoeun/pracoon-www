@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Cloud (AWS) with a spade (poker) inside; a small server below sends a dashed line up into it -->
+  <path d="M560 600 H1060 A110 110 0 0 0 1070 381 A190 190 0 0 0 720 318 A150 150 0 0 0 476 420 A92 92 0 0 0 560 600 Z" stroke="#e9edf5" stroke-width="7"/>
+  <path transform="translate(800 455) scale(1.05)" d="M0 -78 C-14 -52 -74 -18 -74 22 C-74 54 -38 66 -12 48 C-14 64 -22 76 -34 84 H34 C22 76 14 64 12 48 C38 66 74 54 74 22 C74 -18 14 -52 0 -78 Z" fill="#8fb0ea" stroke="none"/>
+  <path d="M800 640 V740" stroke="#e9edf5" stroke-width="5" stroke-dasharray="4 16"/>
+  <path d="M776 664 L800 640 L824 664" stroke="#e9edf5" stroke-width="5"/>
+  <rect x="700" y="760" width="200" height="56" rx="10" stroke="#e9edf5" stroke-width="5"/>
+  <rect x="700" y="826" width="200" height="56" rx="10" stroke="#e9edf5" stroke-width="5" opacity="0.5"/>
+  <circle cx="732" cy="788" r="6" fill="#8fb0ea" stroke="none"/>
+  <circle cx="732" cy="854" r="6" fill="#e9edf5" stroke="none" opacity="0.5"/>
+  <path d="M770 788 H868 M770 854 H868" stroke="#e9edf5" stroke-width="5" opacity="0.6"/>
+</svg>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <!-- Illustration: the poker web service moving up into the cloud. Containers, cards and chips rise from a
+       data-centre platform into a glowing cloud. Generic artwork, no real logos. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1630"/>
+      <stop offset="1" stop-color="#070a14"/>
+    </linearGradient>
+    <radialGradient id="cloudGlow" cx="0.5" cy="0.3" r="0.45">
+      <stop offset="0" stop-color="#4fb3ff" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#4f6bff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#4f6bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#cfe8ff"/>
+      <stop offset="1" stop-color="#7fb4ff"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fb3ff" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#4fb3ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#bfe3ff" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#3d8dff"/></linearGradient>
+    <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd6"/><stop offset="1" stop-color="#1c3f8c"/></linearGradient>
+    <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2557b3"/><stop offset="1" stop-color="#132a63"/></linearGradient>
+    <linearGradient id="platform" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a4d"/><stop offset="1" stop-color="#0e1529"/></linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.5"/></filter>
+
+    <!-- isometric container cube, centred on its top face; 120 wide -->
+    <g id="cube">
+      <path d="M0 -35 L60 0 L0 35 L-60 0 Z" fill="url(#cubeTop)"/>
+      <path d="M-60 0 L0 35 L0 105 L-60 70 Z" fill="url(#cubeL)"/>
+      <path d="M60 0 L0 35 L0 105 L60 70 Z" fill="url(#cubeR)"/>
+      <path d="M-48 18 L-12 39 M-48 36 L-12 57 M-48 54 L-12 75" stroke="#9fd2ff" stroke-opacity="0.35" stroke-width="3"/>
+      <path d="M0 -35 L60 0 L0 35 L-60 0 Z" fill="none" stroke="#cfe8ff" stroke-opacity="0.6" stroke-width="2"/>
+    </g>
+    <!-- playing card (spade ace), 110 x 150 -->
+    <g id="card">
+      <rect x="-55" y="-75" width="110" height="150" rx="12" fill="#f8f9ff" stroke="#c9d3f5" stroke-width="2"/>
+      <text x="-40" y="-44" fill="#111a33" font-size="26" font-weight="700">A</text>
+      <path d="M0 -28 C 12 -12, 28 -4, 24 10 C 21 20, 9 21, 3 14 C 4 22, 7 28, 12 30 H-12 C -7 28, -4 22, -3 14 C -9 21, -21 20, -24 10 C -28 -4, -12 -12, 0 -28 Z" fill="#111a33"/>
+    </g>
+    <g id="cardHeart">
+      <rect x="-55" y="-75" width="110" height="150" rx="12" fill="#f8f9ff" stroke="#c9d3f5" stroke-width="2"/>
+      <text x="-40" y="-44" fill="#e0344f" font-size="26" font-weight="700">K</text>
+      <path d="M0 26 C -28 6, -30 -10, -20 -20 C -12 -28, -3 -24, 0 -16 C 3 -24, 12 -28, 20 -20 C 30 -10, 28 6, 0 26 Z" fill="#e0344f"/>
+    </g>
+    <!-- poker chip, 90 wide -->
+    <g id="chip">
+      <ellipse cx="0" cy="10" rx="45" ry="18" fill="#7a1230"/>
+      <ellipse cx="0" cy="0" rx="45" ry="18" fill="#e0344f"/>
+      <ellipse cx="0" cy="0" rx="30" ry="12" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 9"/>
+      <ellipse cx="0" cy="0" rx="17" ry="7" fill="#f8f9ff"/>
+    </g>
+    <g id="chipBlue">
+      <ellipse cx="0" cy="10" rx="45" ry="18" fill="#132a63"/>
+      <ellipse cx="0" cy="0" rx="45" ry="18" fill="#3d8dff"/>
+      <ellipse cx="0" cy="0" rx="30" ry="12" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 9"/>
+      <ellipse cx="0" cy="0" rx="17" ry="7" fill="#f8f9ff"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#cloudGlow)"/>
+
+  <!-- stars -->
+  <g fill="#cfe8ff">
+    <circle cx="160" cy="120" r="2" opacity="0.6"/><circle cx="300" cy="260" r="1.5" opacity="0.4"/><circle cx="1380" cy="150" r="2" opacity="0.6"/>
+    <circle cx="1480" cy="320" r="1.5" opacity="0.4"/><circle cx="1180" cy="80" r="1.5" opacity="0.5"/><circle cx="420" cy="90" r="1.5" opacity="0.5"/>
+    <circle cx="90" cy="420" r="1.5" opacity="0.35"/><circle cx="1530" cy="560" r="1.5" opacity="0.35"/>
+  </g>
+
+  <!-- light beam from the platform up to the cloud -->
+  <path d="M600 820 L1000 820 L920 300 L680 300 Z" fill="url(#beam)"/>
+
+  <!-- cloud -->
+  <g>
+    <ellipse cx="800" cy="250" rx="330" ry="120" fill="#4fb3ff" opacity="0.45" filter="url(#soft)"/>
+    <path d="M520 330 C 440 330, 430 230, 515 220 C 520 140, 620 120, 665 175 C 690 90, 840 70, 880 160 C 930 110, 1040 130, 1040 215 C 1120 215, 1130 330, 1060 330 Z" fill="url(#cloud)"/>
+    <!-- upload arrow in the cloud -->
+    <g transform="translate(800 250)">
+      <circle r="52" fill="#3d8dff"/>
+      <path d="M0 30 V-22 M-22 0 L0 -24 L22 0" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- rising particles -->
+  <g fill="#bfe3ff">
+    <circle cx="700" cy="660" r="4" opacity="0.7"/><circle cx="742" cy="560" r="3" opacity="0.6"/><circle cx="860" cy="610" r="4" opacity="0.7"/>
+    <circle cx="905" cy="470" r="3" opacity="0.5"/><circle cx="720" cy="430" r="3" opacity="0.5"/><circle cx="820" cy="380" r="3.5" opacity="0.6"/>
+    <circle cx="660" cy="520" r="2.5" opacity="0.4"/><circle cx="950" cy="560" r="2.5" opacity="0.4"/>
+  </g>
+  <g stroke="#bfe3ff" stroke-width="3" stroke-linecap="round" opacity="0.5">
+    <path d="M760 720 V680"/><path d="M840 700 V650"/><path d="M800 540 V500"/><path d="M880 760 V720"/><path d="M720 600 V570"/>
+  </g>
+
+  <!-- floating containers, cards and chips on their way up -->
+  <g filter="url(#drop)">
+    <use href="#cube" transform="translate(800 430) scale(0.75)"/>
+    <use href="#card" transform="translate(590 520) rotate(-14) scale(0.9)"/>
+    <use href="#cardHeart" transform="translate(1010 500) rotate(12) scale(0.85)"/>
+    <use href="#chip" transform="translate(690 640) rotate(-8)"/>
+    <use href="#chipBlue" transform="translate(930 650) rotate(10) scale(0.9)"/>
+    <use href="#cube" transform="translate(800 610) scale(0.95)"/>
+  </g>
+
+  <!-- data-centre platform at the bottom -->
+  <g>
+    <ellipse cx="800" cy="870" rx="360" ry="70" fill="#4fb3ff" opacity="0.18" filter="url(#soft)"/>
+    <path d="M800 790 L1110 870 L800 950 L490 870 Z" fill="url(#platform)" stroke="#3b5aa0" stroke-width="2"/>
+    <path d="M800 815 L1010 870 L800 925 L590 870 Z" fill="none" stroke="#4fb3ff" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="8 8"/>
+    <g filter="url(#drop)">
+      <use href="#cube" transform="translate(700 840) scale(0.6)"/>
+      <use href="#cube" transform="translate(900 840) scale(0.6)"/>
+    </g>
+  </g>
+</svg>

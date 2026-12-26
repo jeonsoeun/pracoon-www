@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A die and a casino chip, linked by a chain link (blockchain) -->
+  <g transform="translate(600 500) rotate(-12)" stroke="#e9edf5" stroke-width="7">
+    <rect x="-150" y="-150" width="300" height="300" rx="46"/>
+    <g fill="#8fb0ea" stroke="none">
+      <circle cx="-72" cy="-72" r="22"/><circle cx="0" cy="0" r="22"/><circle cx="72" cy="72" r="22"/>
+    </g>
+  </g>
+  <g transform="translate(1090 520)" stroke="#e9edf5" stroke-width="7">
+    <circle r="150"/>
+    <circle r="96" stroke-width="5" opacity="0.6"/>
+    <g stroke-width="22" opacity="0.9">
+      <path d="M0 -150 V-122"/><path d="M0 150 V122"/><path d="M-150 0 H-122"/><path d="M150 0 H122"/>
+      <path d="M-106 -106 L-86 -86"/><path d="M106 106 L86 86"/><path d="M-106 106 L-86 86"/><path d="M106 -106 L86 -86"/>
+    </g>
+    <path d="M0 -40 L34 0 L0 40 L-34 0 Z" fill="#8fb0ea" stroke="none"/>
+  </g>
+  <g stroke="#e9edf5" stroke-width="6" opacity="0.7">
+    <rect x="788" y="498" width="70" height="36" rx="18"/>
+    <rect x="836" y="498" width="70" height="36" rx="18"/>
+  </g>
+</svg>

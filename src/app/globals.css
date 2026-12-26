@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Palette dealt by taste-skill (mint-pink-accounts) + Work Sans */
+@theme {
+  --color-bg: #f8f8f8;
+  --color-surface: #eeeeee;
+  --color-ink: #0a0a0a;
+  --color-muted: #6a6a6a;
+  --color-line: #dcdcdc;
+  --color-accent: #1f6b3a;
+  --color-accent-soft: #dcebe0;
+  --color-inv-bg: #0a0a0a;
+  --color-inv-surface: #171717;
+  --color-inv-ink: #f8f8f8;
+  --color-inv-muted: #939393;
+
+  --font-sans: var(--font-work-sans), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
