@@ -211,7 +211,7 @@ const slots = [470, 630, 790];
  *  disappear into the cloud. */
 const LANE: [top: number, bottom: number] = [424, 924];
 
-/** Pmang to AWS: containers climb from the rack into the cloud, server lights blink, sparkles twinkle. */
+/** Pmang web services (its move to AWS): containers climb from the rack into the cloud, server lights blink, sparkles twinkle. */
 export function AwsScene({ alt, className = "" }: { alt: string; className?: string }) {
   const [ref, on] = useOnScreen();
   const leds: Rect[] = [];

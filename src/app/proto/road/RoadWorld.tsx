@@ -589,7 +589,7 @@ export function RoadWorld({
 
               {/* every company's name floats beside its land, so no sign ever covers it */}
               {[
-                { x: -130, y: 70, name: "NEOWIZ", sub: "SEOUL · 2018 – 2021", ink: zone.seoul.ink },
+                { x: -130, y: 70, name: "NEOWIZ", sub: "PANGYO · 2018 – 2021", ink: zone.seoul.ink },
                 { x: 560, y: -60, name: "NEOPLY", sub: "PANGYO · 2021 – 2022", ink: zone.pangyo.ink },
                 { x: 250, y: 960, name: "H LAB", sub: "ABU DHABI · 2022 – NOW", ink: zone.abudhabi.ink },
               ].map((c) => (

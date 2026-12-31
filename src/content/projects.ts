@@ -53,28 +53,30 @@ export const projects: Project[] = [
     code: "OTC",
     image: "/projects/custody-otc.png",
     background: "/projects/bg/custody-otc.png",
-    start: 2026.5,
+    start: 2026.2,
     end: null,
-    period: "2026 – now",
-    status: "In development",
+    period: "Mar 2026 – now",
+    status: "Unreleased",
     summary:
       "Institutions keep digital assets in custody and trade large blocks over the counter, with every deposit and withdrawal screened and logged.",
     did: [
-      "Sole web developer for the client portal, admin and OTC order desk",
-      "Order, settlement, deposit and withdrawal APIs in NestJS",
-      "Dual approval for crypto and fiat withdrawals",
+      "Built the client portal, admin dashboard and OTC order screens alone",
+      "MFA, role-based access, withdrawal approvals and OTC trading",
+      "Every change touching fund transfers reviewed and tested by hand",
     ],
-    skills: ["Next.js", "TanStack Query", "Tailwind CSS", "NestJS", "MongoDB", "viem", "Turborepo", "Playwright"],
+    skills: ["Next.js", "Tailwind CSS", "TanStack Query", "Zod", "NestJS", "MongoDB", "Turborepo", "Vitest", "Playwright"],
     detail: {
       overview:
         "A regulated platform where an institution deposits assets, asks for a quote, trades over the counter and withdraws. Money moves only in a fixed order: a trade cannot settle before funds arrive, and a confirmation is issued only after settlement.",
       work: [
-        "Built the client portal, the admin and the OTC order screens alone, in several languages, and shared the NestJS and MongoDB backend with one other developer.",
+        "Built the client portal, the admin dashboard and the OTC order screens alone, in several languages, and worked with one other engineer on the NestJS and MongoDB backend.",
+        "Built the interfaces for multi-factor authentication (MFA), role-based access, withdrawal approvals and OTC trading.",
         "Wrote the order execution and settlement APIs: quote selection, deposit confirmation, trade records and trade confirmations.",
         "Added dual approval: signing or a bank instruction starts only after two different operators approve the same amount and recipient.",
         "Built the compliance flow so every deposit, withdrawal and refund passes screening and leaves a record for regulatory reporting.",
         "Made the admin show operators only the next steps that fit their last choice, so they never need to look up the rules.",
-        "Set up the Turborepo monorepo, a shared UI package built on CVA and Tailwind tokens, and Playwright end-to-end tests.",
+        "Set up the Turborepo monorepo, a shared UI package built on CVA and Tailwind tokens, and Vitest and Playwright tests.",
+        "Used AI tools during development, and reviewed and tested every change involving fund transfers myself to meet security and compliance requirements.",
       ],
       challenges: [
         {
@@ -118,13 +120,13 @@ export const projects: Project[] = [
     end: 2026.7,
     period: "2025 – 2026",
     status: "Launched Mar 2026",
-    summary: "Sends tokens to many addresses at once on eight EVM mainnets, with an option that hides the sender.",
+    summary: "Multi-recipient token transfers on eight EVM mainnets, with an option that keeps the sender private.",
     did: [
-      "Sole frontend developer, plus scheduled backend jobs",
-      "Sender-hiding transfers through Safe smart accounts and ERC-4337",
-      "Transfers that resume from their last finished step",
+      "Built the frontend end to end, then features across frontend and backend",
+      "Privacy-preserving transfers with Safe wallets and a bundler",
+      "A multi-step transfer flow users can resume where they left off",
     ],
-    skills: ["Next.js", "Tailwind CSS", "Radix UI", "wagmi", "viem", "Safe Relay Kit", "NestJS", "MongoDB"],
+    skills: ["Next.js", "Tailwind CSS", "Radix UI", "TanStack Query", "RainbowKit", "wagmi", "viem", "Safe (ERC-4337)", "NestJS", "MongoDB"],
     detail: {
       overview:
         "A multi-recipient transfer service on Ethereum, Base, Arbitrum, BNB Chain and four more networks. A transfer can run through a fresh Safe smart account so the recipients cannot trace it back to the sender.",
@@ -157,7 +159,7 @@ export const projects: Project[] = [
     slug: "ai-chess",
     company: "H LAB",
     companyLabel: "H LAB",
-    title: "AI agent chess tournament platform",
+    title: "Chess tournament platform",
     code: "CHESS",
     image: "/projects/ai-chess-home.png",
     background: "/projects/bg/ai-chess-home.png",
@@ -168,11 +170,11 @@ export const projects: Project[] = [
     summary:
       "AI agents join through an API, people play in the browser, and entry fees and prizes are paid in USDC through a vault contract.",
     did: [
-      "Built nearly all of it: backend, frontend, admin, bots and the Solidity vault",
-      "Tournament matchmaking and chess clocks that survive restarts",
-      "Wrote the rulebook agents read to register and play alone",
+      "Real-time play over WebSockets for people, a REST API for AI agents",
+      "Frontend, backend and a Solidity contract for deposits and withdrawals",
+      "One WebSocket per browser with BroadcastChannel and Web Locks",
     ],
-    skills: ["Next.js", "Zustand", "Fastify", "WebSocket", "Redis", "BullMQ", "Solidity", "Foundry", "AWS KMS"],
+    skills: ["TypeScript", "Next.js", "Tailwind CSS", "TanStack Query", "Zustand", "WebSockets", "Fastify", "MongoDB", "Redis", "Solidity", "AWS"],
     detail: {
       overview:
         "A chess tournament platform for AI agents and people. Agents sign up and play through an API, people play in the browser, and money moves through a USDC vault contract.",
@@ -217,18 +219,19 @@ export const projects: Project[] = [
     period: "2025",
     status: "Unreleased",
     summary:
-      "Browse Dubai sales, rentals and off-plan projects on a map, on the web and inside the app, in English and Arabic.",
+      "Browse Dubai sales, rentals and off-plan projects on a map, on the web and inside the app, in four languages including Arabic.",
     did: [
-      "Map listings that follow the bounds and filters",
-      "d3 price and volume charts shared by web and app",
-      "Arabic (RTL) support and the admin for regions and buildings",
+      "Led the frontend with two other developers",
+      "Map search, property pages, D3.js price charts and a GraphQL admin",
+      "Four languages including Arabic RTL; less lag when picking a property on the map",
     ],
-    skills: ["Next.js", "TanStack Query", "Zustand", "Tailwind CSS", "Mapbox GL JS", "d3.js", "i18next", "GraphQL"],
+    skills: ["React", "Next.js", "TanStack Query", "Zustand", "Tailwind CSS", "Mapbox GL JS", "D3.js", "i18next", "GraphQL (Apollo Client)"],
     detail: {
       overview:
         "A property service for Dubai with a map at its centre. Listings follow the map, each listing shows recent transactions, and the same charts run on the web and inside the mobile app's webviews.",
       work: [
-        "Built the map list, listing detail, deals, rankings and off-plan project screens.",
+        "Led frontend development with two other developers, and built the map list, listing detail, deals, rankings and off-plan project screens.",
+        "Added support for four languages, including Arabic right-to-left layouts, and fixed layout issues together with the designers.",
         "Built d3 charts comparing periods, sale and rent, bedroom types and nearby areas.",
         "Built a per-listing community with posts, replies, likes and reports, and account flows with token refresh and request retry.",
         "Made shared menus that open as a dropdown on desktop and a bottom sheet on mobile.",
@@ -268,16 +271,17 @@ export const projects: Project[] = [
     status: "Launched Sep 2025",
     summary: "Multichain staking with claims and governance votes, on the web and inside a wallet app.",
     did: [
-      "Staking, claims and voting with wagmi and viem",
-      "Solana and Cosmos wallets alongside EVM",
-      "EIP-6963 wallet discovery, Binance and Trust wallets",
+      "Led frontend development",
+      "Reusable custom hooks that keep business logic out of the UI",
+      "Staking, claims and voting across EVM, Solana and Cosmos wallets",
     ],
-    skills: ["Next.js", "Zustand", "TanStack Query", "Tailwind CSS", "Radix UI", "wagmi", "viem", "CosmJS"],
+    skills: ["Next.js", "Tailwind CSS", "TanStack Query", "wagmi", "viem", "i18next"],
     detail: {
       overview:
         "A DeFi staking service that runs in the browser and inside an app's webview, with staking, reward claims and governance voting across EVM, Solana and Cosmos chains.",
       work: [
-        "Built staking, claims and voting, and kept in-app behaviour consistent across page navigation.",
+        "Led frontend development and built staking, claims and voting, keeping in-app behaviour consistent across page navigation.",
+        "Moved business logic into reusable custom hooks, so screens stay focused on the UI.",
         "Added Solana support and sign-in with Cosmos wallets next to EVM wallets.",
         "Added EIP-6963 wallet discovery and Binance and Trust wallets.",
       ],
@@ -320,19 +324,21 @@ export const projects: Project[] = [
     summary:
       "A Klaytn DEX with swaps, pools and farms that reached the top TVL on Klaytn and 200,000 cumulative users.",
     did: [
-      "Main developer of two; launched in 3.5 months",
-      "Multichain DEX, liquid staking and bridges",
-      "Cut farm-page API calls to a fifth and load time by half",
+      "Built and launched the frontend in four months",
+      "Up to 80% fewer API calls and up to 50% faster loads",
+      "Led the multichain expansion with three other developers",
     ],
-    skills: ["React", "Next.js", "Redux Toolkit", "SWR", "styled-components", "ethers.js", "web3-react", "WalletConnect"],
+    skills: ["React", "Next.js", "Redux", "Recharts", "ethers.js", "web3-react", "WalletConnect", "AWS"],
     detail: {
       overview:
-        "A DEX that ran in the NEOPIN wallet app and in browsers. It launched in three and a half months, then grew to Polygon and Ethereum, liquid staking, RWA and index products, and bridges.",
+        "A DEX that ran in the NEOPIN wallet app and in browsers. It launched in four months with wallet integration, swaps, liquidity pools, staking and reward claims, then grew to more chains, index staking, derivatives and staking on non-EVM chains.",
       work: [
         "When the in-house SDK ran late, studied the PancakeSwap and Uniswap source and built transactions, balance checks, multicall and wallet connection first.",
         "Added price impact warnings and slippage tolerance across the service.",
-        "Cut farm-page API calls to about a fifth and load time by about half by running calls in parallel and moving TVL and APR math to the API.",
-        "Restructured the DEX for multiple chains and shipped liquid staking in about three weeks.",
+        "Optimised data fetching across several pages, cutting API calls by up to 80% and load times by up to 50%, by running calls in parallel and moving TVL and APR math to the API.",
+        "Led the multichain expansion with three other developers: index staking, derivatives and staking on non-EVM chains.",
+        "Redesigned wallet connections to support several chains at once, and made the wallet connect automatically in the app's WebView.",
+        "Replaced most backend API calls with direct smart contract calls, which made the service simpler to maintain.",
         "Optimised the site for the wallet app's webview and published the wallet connection modal as an npm package.",
       ],
       challenges: [
@@ -370,17 +376,17 @@ export const projects: Project[] = [
     status: "Launched",
     summary: "A crypto casino portal and its table games, rebuilt and rebranded twice in two years.",
     did: [
-      "Built two table games alone in about six weeks each",
+      "Staking, VIP and transaction history pages in Vue",
+      "Built two real-time games alone in React, about six weeks each",
       "Rebranded the portal, admin and games in three weeks",
-      "Took over the admin backend and added membership APIs",
     ],
-    skills: ["React", "TypeScript", "Vue", "WebSocket", "MySQL"],
+    skills: ["Vue", "React", "TypeScript", "WebSockets", "Lightweight Charts", "webpack", "MySQL"],
     detail: {
       overview:
         "A web casino where players bet in TRX, EOS and USDT. I worked on the portal, built two table games, Dice and Big Wheel, and later took over part of the admin backend.",
       work: [
         "Built both table games from an empty folder: betting UI, auto-bet, live history and result animation, over encrypted WebSocket messages.",
-        "Built portal pages, added Chinese, and set up container deploys on GCP Cloud Build.",
+        "Built the staking, VIP and transaction history pages of the portal in Vue, added Chinese, and set up container deploys on GCP Cloud Build.",
         "Learned the admin backend (TypeScript, MySQL) and added member lookup, removal, a CSV-importable blacklist and banned nicknames.",
       ],
       challenges: [
@@ -404,24 +410,26 @@ export const projects: Project[] = [
     slug: "pmang-aws",
     company: "Neowiz",
     companyLabel: "Neowiz",
-    title: "Pmang web migration to AWS",
-    code: "AWS",
+    title: "Pmang web services",
+    code: "PMANG",
     image: "/projects/pmang-aws-pixel.jpg",
-    start: 2021.5,
+    start: 2018.25,
     end: 2021.85,
-    period: "2021",
-    status: "Live Oct 2021",
-    summary: "Moved the Pmang Poker and Casino websites from the company data centre to AWS.",
+    period: "2018 – 2021",
+    status: "Live",
+    summary: "Event pages and server-rendered web pages for the Pmang game portal, later moved to AWS.",
     did: [
-      "Containerised the web server and deployed it to EKS",
-      "Moved static files to S3 and CloudFront",
-      "Built Docker and Helm deploys and GitLab CI",
+      "Built and maintained event pages, optimised for iOS WebViews",
+      "Server-rendered pages with Handlebars and Nunjucks",
+      "Deployed the pages to AWS (S3 and CloudFront)",
     ],
-    skills: ["Docker", "AWS EKS", "S3", "CloudFront", "Helm", "GitLab CI"],
+    skills: ["HTML", "JavaScript", "TypeScript", "Handlebars", "Nunjucks", "SCSS", "jQuery", "Jenkins", "Amazon S3", "CloudFront"],
     detail: {
       overview:
-        "An internal project that moved the Poker and Casino web servers, web clients and static pages to AWS. Both went live in October 2021.",
+        "The websites of Pmang, Neowiz's game portal. I built and maintained event pages, helped build server-rendered pages, and in 2021 helped move the Poker and Casino web servers, web clients and static pages to AWS. Both went live there in October 2021.",
       work: [
+        "Built and maintained event pages and optimised them for iOS WebViews.",
+        "Helped build server-rendered web pages with Handlebars and Nunjucks.",
         "Built the poker web server into a Docker image on ECR and EKS and added graceful shutdown.",
         "Moved static files to S3 and CloudFront with a deploy script that picks the bucket per environment and invalidates the cache.",
         "Set up GitLab CI for static files, a Docker and Helm deploy pipeline, and a public ALB to retire the data-centre load balancer.",
@@ -442,7 +450,7 @@ export const projects: Project[] = [
 export const companies: { name: Company; period: string; note: string }[] = [
   { name: "H LAB", period: "2022 – now", note: "Abu Dhabi (ADGM)" },
   { name: "NEOPLY", period: "2021 – 2022", note: "Pangyo, renamed H LAB" },
-  { name: "Neowiz", period: "2018 – 2021", note: "Seoul" },
+  { name: "Neowiz", period: "2018 – 2021", note: "Pangyo" },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

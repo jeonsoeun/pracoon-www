@@ -26,8 +26,8 @@ const projectOrder = [
   "dubai-real-estate",
   "stablez",
   "neopin-defi",
-  "pmang-aws",
   "blockchain-casino",
+  "pmang-aws",
 ];
 const proj = (slug: string): Chapter => ({ kind: "project", id: slug, project: p(slug) });
 
@@ -41,15 +41,15 @@ const story: Chapter[] = [
   { kind: "neoply", id: "neoply" },
   proj("neopin-defi"),
   { kind: "switch", id: "switch-neoply" },
-  proj("pmang-aws"),
   proj("blockchain-casino"),
+  proj("pmang-aws"),
 ];
 
 /** Right rail, grouped by company so every change of company is visible. */
 const railGroups = [
   { title: "H LAB", sub: "Abu Dhabi", id: "hlab", items: ["custody-otc", "ai-chess", "megasender", "dubai-real-estate", "stablez"] },
   { title: "NEOPLY", sub: "Pangyo", id: "neoply", items: ["neopin-defi"] },
-  { title: "Neowiz", sub: "Seoul", id: "switch-neoply", items: ["pmang-aws", "blockchain-casino"] },
+  { title: "Neowiz", sub: "Pangyo", id: "switch-neoply", items: ["blockchain-casino", "pmang-aws"] },
   { title: "Education", sub: "", id: "education", items: [] },
 ];
 const darkChapters = new Set<string>([...projectOrder, "education"]);
@@ -61,7 +61,7 @@ const short: Record<string, string> = {
   "dubai-real-estate": "Dubai real estate",
   stablez: "Stablez",
   "neopin-defi": "NEOPIN DeFi",
-  "pmang-aws": "Pmang to AWS",
+  "pmang-aws": "Pmang web",
   "blockchain-casino": "Casino games",
 };
 
@@ -389,7 +389,7 @@ export default function ScrollPrototype() {
           {[
             { id: "hlab", name: "H LAB", place: "Abu Dhabi", years: "2022 – now", count: "5 projects" },
             { id: "neoply", name: "NEOPLY", place: "Pangyo", years: "2021 – 2022", count: "NEOPIN DeFi" },
-            { id: "switch-neoply", name: "Neowiz", place: "Seoul", years: "2018 – 2021", count: "2 projects" },
+            { id: "switch-neoply", name: "Neowiz", place: "Pangyo", years: "2018 – 2021", count: "2 projects" },
           ].map((c) => (
             <button
               key={c.id}
@@ -456,14 +456,14 @@ export default function ScrollPrototype() {
                 <BgMark src="/logos/neowiz-mark.svg" width={168} height={168} className="h-[60vh]! object-contain opacity-10" />
               </motion.div>
               <div className="grid gap-6">
-                <p className="text-lg text-muted">Apr 2018 – Dec 2021 · Seoul, Korea</p>
+                <p className="text-lg text-muted">Apr 2018 – Dec 2021 · Pangyo, Korea</p>
                 <h2 className="text-[clamp(4rem,12vw,10rem)] leading-[0.9] tracking-[-0.05em]">
                   <span className="sr-only">Before NEOPLY: </span>
                   <NameSwap from="NEOPLY" to="Neowiz" play={played} />
                 </h2>
                 <motion.p {...enter} className="max-w-2xl text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
-                  Joined as an intern in 2018 and spent three and a half years as a frontend engineer, building
-                  blockchain casino games and moving the Pmang web services to AWS.
+                  Joined as an intern in 2018 and spent three and a half years as a frontend developer, building
+                  Pmang web pages and blockchain casino games.
                 </motion.p>
               </div>
             </section>

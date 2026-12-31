@@ -45,14 +45,14 @@ const legs = [
   },
   {
     id: "neowiz",
-    meta: "Apr 2018 – Dec 2021 · Seoul, Korea",
+    meta: "Apr 2018 – Dec 2021 · Pangyo, Korea",
     title: "Neowiz",
     /** forest, hiking */
     ground: "#e1efdc",
     color: lineColor.Neowiz,
     intro:
-      "Joined as an intern in 2018 and spent three and a half years as a frontend engineer, building blockchain casino games and moving the Pmang web services to AWS.",
-    slugs: ["pmang-aws", "blockchain-casino"],
+      "Joined as an intern in 2018 and spent three and a half years as a frontend developer, building Pmang web pages and blockchain casino games.",
+    slugs: ["blockchain-casino", "pmang-aws"],
   },
 ] as const;
 

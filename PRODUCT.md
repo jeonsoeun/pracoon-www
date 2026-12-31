@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Recruiters and hiring managers for frontend and full-stack roles, mostly outside Korea (UAE, Europe, global remote). They open the site from the owner's LinkedIn profile or a job application and decide in one to two minutes whether to interview her. Tech leads reading a project's detail page are a secondary audience.
+Recruiters and hiring managers for frontend roles, mostly outside Korea (UAE, Europe, global remote). They open the site from the owner's LinkedIn profile or a job application and decide in one to two minutes whether to interview her. Tech leads reading a project's detail page are a secondary audience.
 
 ## Product Purpose
 
-A personal portfolio for a full-stack engineer, mainly frontend (8+ years, Seoul then Abu Dhabi). It shows her work project by project, each labelled with the company it was built at, so a recruiter can see what she built, where, when and with which skills. Success: the visitor reaches out or moves her to interview.
+A personal portfolio for a frontend engineer (eight years, Pangyo then Abu Dhabi). It shows her work project by project, each labelled with the company it was built at, so a recruiter can see what she built, where, when and with which skills. Success: the visitor reaches out or moves her to interview.
 
 ## Positioning
 
@@ -22,8 +22,8 @@ What the visitor should remember: craft and polish. The portfolio itself is the 
 
 - Visited on desktop from LinkedIn or an application link, sometimes on a phone.
 - Content comes from two resume drafts (English resume artifact and a Korean career note).
-- Companies, newest first: H LAB (Abu Dhabi, 2022–now), NEOPLY (Seoul, 2021–2022; the team moved to Abu Dhabi as H LAB), Neowiz (Seoul, 2018–2021).
-- Education: Konkuk University, B.S. in Software, College of Engineering, 2014–2019.
+- Companies, newest first: H LAB (Abu Dhabi, 2022–now), NEOPLY (Pangyo, 2021–2022; the team moved to Abu Dhabi as H LAB), Neowiz (Pangyo, 2018–2021).
+- Education: Konkuk University, B.S. in Software, 2014–2019.
 
 ## Capabilities and Constraints
 
@@ -44,7 +44,7 @@ What the visitor should remember: craft and polish. The portfolio itself is the 
 ## Evidence on Hand
 
 - Real product screenshots in `public/projects/` (OTC, AI chess, MegaSender, Dubai real estate, Stablez, NEOPIN swap/staking/pool).
-- Generated stand-in images for the two Neowiz projects (Pmang AWS, blockchain casino); the owner has rejected several versions.
+- Generated stand-in images for the two Neowiz projects (Pmang web services, blockchain casino); the owner has rejected several versions.
 - No testimonials, metrics or press: do not invent any.
 
 ## Product Principles
