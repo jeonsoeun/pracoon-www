@@ -419,9 +419,10 @@ export default function ScrollPrototype() {
                 <p className="text-lg text-muted">Nov 2022 – now · Abu Dhabi, UAE</p>
                 <h2 className="text-[clamp(4rem,12vw,10rem)] leading-[0.9] tracking-[-0.05em]">H LAB</h2>
                 <p className="max-w-2xl text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
-                  The same team as NEOPLY, now based in Abu Dhabi. I kept NEOPIN DeFi going here, then built a
-                  multichain staking service, a real estate platform, a bulk token sender, an AI chess tournament and
-                  now a custody and OTC platform.
+                  The same team as NEOPLY, now based in Abu Dhabi, where I moved from frontend developer to full-stack
+                  engineer in January 2026. I kept NEOPIN DeFi going here, then built a multichain staking service, a
+                  real estate platform, a bulk token sender, a chess tournament platform and now a custody and OTC
+                  platform.
                 </p>
               </motion.div>
             </section>

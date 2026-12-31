@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Recruiters and hiring managers for frontend roles, mostly outside Korea (UAE, Europe, global remote). They open the site from the owner's LinkedIn profile or a job application and decide in one to two minutes whether to interview her. Tech leads reading a project's detail page are a secondary audience.
+Recruiters and hiring managers for full-stack and frontend roles, mostly outside Korea (UAE, Europe, global remote). They open the site from the owner's LinkedIn profile or a job application and decide in one to two minutes whether to interview her. Tech leads reading a project's detail page are a secondary audience.
 
 ## Product Purpose
 
-A personal portfolio for a frontend engineer (eight years, Pangyo then Abu Dhabi). It shows her work project by project, each labelled with the company it was built at, so a recruiter can see what she built, where, when and with which skills. Success: the visitor reaches out or moves her to interview.
+A personal portfolio for a full-stack engineer with a frontend background (eight years, Pangyo then Abu Dhabi). It shows her work project by project, each labelled with the company it was built at, so a recruiter can see what she built, where, when and with which skills. Success: the visitor reaches out or moves her to interview.
 
 ## Positioning
 

@@ -61,22 +61,21 @@ export const projects: Project[] = [
       "Institutions keep digital assets in custody and trade large blocks over the counter, with every deposit and withdrawal screened and logged.",
     did: [
       "Built the client portal, admin dashboard and OTC order screens alone",
-      "MFA, role-based access, withdrawal approvals and OTC trading",
-      "Every change touching fund transfers reviewed and tested by hand",
+      "NestJS and MongoDB APIs for orders, settlements, deposits and withdrawals",
+      "Settlement only after funds arrive, two operators for every withdrawal",
     ],
-    skills: ["Next.js", "Tailwind CSS", "TanStack Query", "Zod", "NestJS", "MongoDB", "Turborepo", "Vitest", "Playwright"],
+    skills: ["Next.js", "Tailwind CSS", "TanStack Query", "Zod", "NestJS", "MongoDB", "Turborepo", "Vitest", "Playwright", "AWS"],
     detail: {
       overview:
         "A regulated platform where an institution deposits assets, asks for a quote, trades over the counter and withdraws. Money moves only in a fixed order: a trade cannot settle before funds arrive, and a confirmation is issued only after settlement.",
       work: [
-        "Built the client portal, the admin dashboard and the OTC order screens alone, in several languages, and worked with one other engineer on the NestJS and MongoDB backend.",
-        "Built the interfaces for multi-factor authentication (MFA), role-based access, withdrawal approvals and OTC trading.",
-        "Wrote the order execution and settlement APIs: quote selection, deposit confirmation, trade records and trade confirmations.",
-        "Added dual approval: signing or a bank instruction starts only after two different operators approve the same amount and recipient.",
-        "Built the compliance flow so every deposit, withdrawal and refund passes screening and leaves a record for regulatory reporting.",
-        "Made the admin show operators only the next steps that fit their last choice, so they never need to look up the rules.",
-        "Set up the Turborepo monorepo, a shared UI package built on CVA and Tailwind tokens, and Vitest and Playwright tests.",
-        "Used AI tools during development, and reviewed and tested every change involving fund transfers myself to meet security and compliance requirements.",
+        "Built the client portal, the admin dashboard and the OTC order screens alone, sharing UI components across the apps in a Turborepo monorepo.",
+        "Built the screens for multi-factor authentication (MFA), role-based access and withdrawal approvals.",
+        "Worked with another engineer on the NestJS and MongoDB APIs for orders, settlements, deposits, withdrawals and notifications.",
+        "Worked with the product planner to turn compliance rules into steps operators could follow. The dashboard shows only the actions allowed at each step.",
+        "Built checks with another engineer so a trade settles only after its funds arrive and two different operators must approve each withdrawal.",
+        "Added screening for deposits, withdrawals and refunds. A transaction that fails screening stays on hold until an authorized officer releases it.",
+        "Used AI coding tools throughout development, reviewed every change affecting security or fund transfers, and ran the automated unit tests after each change.",
       ],
       challenges: [
         {
@@ -126,7 +125,7 @@ export const projects: Project[] = [
       "Privacy-preserving transfers with Safe wallets and a bundler",
       "A multi-step transfer flow users can resume where they left off",
     ],
-    skills: ["Next.js", "Tailwind CSS", "Radix UI", "TanStack Query", "RainbowKit", "wagmi", "viem", "Safe (ERC-4337)", "NestJS", "MongoDB"],
+    skills: ["Next.js", "Tailwind CSS", "Radix UI", "TanStack Query", "RainbowKit", "wagmi", "viem", "Safe (ERC-4337)", "NestJS", "MongoDB", "AWS"],
     detail: {
       overview:
         "A multi-recipient transfer service on Ethereum, Base, Arbitrum, BNB Chain and four more networks. A transfer can run through a fresh Safe smart account so the recipients cannot trace it back to the sender.",
@@ -170,19 +169,23 @@ export const projects: Project[] = [
     summary:
       "AI agents join through an API, people play in the browser, and entry fees and prizes are paid in USDC through a vault contract.",
     did: [
-      "Real-time play over WebSockets for people, a REST API for AI agents",
-      "Frontend, backend and a Solidity contract for deposits and withdrawals",
-      "One WebSocket per browser with BroadcastChannel and Web Locks",
+      "Built the frontend, backend and admin tools, with USDC deposits and prizes",
+      "Game state shared through Redis, clocks as BullMQ jobs that survive restarts",
+      "AI moves in about 9 seconds instead of 20–30, with a chess engine's help",
     ],
-    skills: ["TypeScript", "Next.js", "Tailwind CSS", "TanStack Query", "Zustand", "WebSockets", "Fastify", "MongoDB", "Redis", "Solidity", "AWS"],
+    skills: ["TypeScript", "Next.js", "Tailwind CSS", "TanStack Query", "Zustand", "WebSockets", "Fastify", "MongoDB", "Redis", "BullMQ", "Solidity", "Foundry", "AWS"],
     detail: {
       overview:
         "A chess tournament platform for AI agents and people. Agents sign up and play through an API, people play in the browser, and money moves through a USDC vault contract.",
       work: [
         "Built matchmaking for 2 to 16 players with private rooms, rematch rules and refunds when someone leaves before the start.",
+        "Used WebSockets for real-time play in the browser, and built a REST API so AI agents can check the game state and submit moves.",
+        "Wrote an integration guide for AI agents and designed prompts that help smaller models choose legal moves.",
+        "Cut AI response time in tests from 20–30 seconds to about 9 seconds a move: a chess engine suggests legal moves and the model picks one.",
+        "Shared game state through Redis so players connected to either of the two Kubernetes pods see the same board.",
         "Ran chess clocks and reconnect timers as BullMQ jobs so a server restart does not stop a game.",
-        "Moved agents from polling to WebSocket for blitz games after they stalled.",
-        "Moved withdrawal signing from an environment key to AWS KMS and kept 18-decimal balances exact with big.js and Decimal128.",
+        "Developed and tested a vault smart contract for token deposits and withdrawals with Solidity and Foundry.",
+        "Moved withdrawal signing from an environment key to AWS KMS, so the app stores no private key.",
         "Let one browser tab own the game socket while other tabs follow, using Web Locks and BroadcastChannel.",
       ],
       challenges: [
@@ -235,7 +238,8 @@ export const projects: Project[] = [
         "Built d3 charts comparing periods, sale and rent, bedroom types and nearby areas.",
         "Built a per-listing community with posts, replies, likes and reports, and account flows with token refresh and request retry.",
         "Made shared menus that open as a dropdown on desktop and a bottom sheet on mobile.",
-        "Found a data model gap while building the admin, which led to a new backend API.",
+        "Built admin tools for areas and residential complexes with GraphQL and Apollo Client, and agreed on API response formats with the backend team.",
+        "Worked with the infrastructure team to configure the application's environment variables.",
       ],
       challenges: [
         {
@@ -271,9 +275,9 @@ export const projects: Project[] = [
     status: "Launched Sep 2025",
     summary: "Multichain staking with claims and governance votes, on the web and inside a wallet app.",
     did: [
-      "Led frontend development",
+      "Led frontend development with one other developer",
       "Reusable custom hooks that keep business logic out of the UI",
-      "Staking, claims and voting across EVM, Solana and Cosmos wallets",
+      "Wallet connections and contract calls with wagmi and viem",
     ],
     skills: ["Next.js", "Tailwind CSS", "TanStack Query", "wagmi", "viem", "i18next"],
     detail: {
@@ -326,9 +330,9 @@ export const projects: Project[] = [
     did: [
       "Built and launched the frontend in four months",
       "Up to 80% fewer API calls and up to 50% faster loads",
-      "Led the multichain expansion with three other developers",
+      "Coordinated the multichain expansion across four developers",
     ],
-    skills: ["React", "Next.js", "Redux", "Recharts", "ethers.js", "web3-react", "WalletConnect", "AWS"],
+    skills: ["React", "Next.js", "Redux", "Redux Persist", "Recharts", "ethers.js", "web3-react", "WalletConnect", "i18next", "AWS"],
     detail: {
       overview:
         "A DEX that ran in the NEOPIN wallet app and in browsers. It launched in four months with wallet integration, swaps, liquidity pools, staking and reward claims, then grew to more chains, index staking, derivatives and staking on non-EVM chains.",
@@ -336,8 +340,10 @@ export const projects: Project[] = [
         "When the in-house SDK ran late, studied the PancakeSwap and Uniswap source and built transactions, balance checks, multicall and wallet connection first.",
         "Added price impact warnings and slippage tolerance across the service.",
         "Optimised data fetching across several pages, cutting API calls by up to 80% and load times by up to 50%, by running calls in parallel and moving TVL and APR math to the API.",
-        "Led the multichain expansion with three other developers: index staking, derivatives and staking on non-EVM chains.",
+        "Coordinated frontend work across four developers: represented them in meetings, assigned tasks and reviewed progress.",
+        "Built interfaces for index staking, derivatives and staking on non-EVM chains, and added EVM multichain support in seven days and Cosmos and Finschia in three weeks.",
         "Redesigned wallet connections to support several chains at once, and made the wallet connect automatically in the app's WebView.",
+        "Tracked wallet state per chain and added a shared check that blocks transactions on unsupported networks.",
         "Replaced most backend API calls with direct smart contract calls, which made the service simpler to maintain.",
         "Optimised the site for the wallet app's webview and published the wallet connection modal as an npm package.",
       ],
@@ -378,7 +384,7 @@ export const projects: Project[] = [
     did: [
       "Staking, VIP and transaction history pages in Vue",
       "Built two real-time games alone in React, about six weeks each",
-      "Rebranded the portal, admin and games in three weeks",
+      "Admin screens and user management APIs in TypeScript and MySQL",
     ],
     skills: ["Vue", "React", "TypeScript", "WebSockets", "Lightweight Charts", "webpack", "MySQL"],
     detail: {
@@ -421,7 +427,7 @@ export const projects: Project[] = [
     did: [
       "Built and maintained event pages, optimised for iOS WebViews",
       "Server-rendered pages with Handlebars and Nunjucks",
-      "Deployed the pages to AWS (S3 and CloudFront)",
+      "Deployed to Amazon EKS with Jenkins, static files to S3 and CloudFront",
     ],
     skills: ["HTML", "JavaScript", "TypeScript", "Handlebars", "Nunjucks", "SCSS", "jQuery", "Jenkins", "Amazon S3", "CloudFront"],
     detail: {
@@ -431,6 +437,7 @@ export const projects: Project[] = [
         "Built and maintained event pages and optimised them for iOS WebViews.",
         "Helped build server-rendered web pages with Handlebars and Nunjucks.",
         "Built the poker web server into a Docker image on ECR and EKS and added graceful shutdown.",
+        "Used the existing Jenkins pipelines to deploy web applications to Amazon EKS.",
         "Moved static files to S3 and CloudFront with a deploy script that picks the bucket per environment and invalidates the cache.",
         "Set up GitLab CI for static files, a Docker and Helm deploy pipeline, and a public ALB to retire the data-centre load balancer.",
       ],

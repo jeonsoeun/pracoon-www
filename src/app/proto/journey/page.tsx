@@ -29,7 +29,7 @@ const legs = [
     ground: "#fde9c6",
     color: lineColor["H LAB"],
     intro:
-      "The same team, now in Abu Dhabi. After NEOPIN DeFi I built a multichain staking service, a real estate platform, a bulk token sender, an AI chess tournament and now a custody and OTC platform.",
+      "The same team, now in Abu Dhabi, where I moved from frontend developer to full-stack engineer in January 2026. After NEOPIN DeFi I built a multichain staking service, a real estate platform, a bulk token sender, a chess tournament platform and now a custody and OTC platform.",
     slugs: ["custody-otc", "ai-chess", "megasender", "dubai-real-estate", "stablez"],
   },
   {

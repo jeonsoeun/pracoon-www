@@ -1,17 +1,17 @@
 export const profile = {
   name: "Soeun Jun",
   nameKo: "전소은",
-  role: "Frontend Engineer",
+  role: "Full-Stack Engineer",
   experience: "8+ years",
   careerStart: 2018,
   location: "Abu Dhabi, UAE",
-  /** Lead line, from the resume summary (Dec 31, 2026) */
-  summary: "Frontend engineer with eight years of experience, specializing in TypeScript, React and Next.js.",
-  /** The rest of the resume summary, in first person */
+  /** Lead line, from the full-stack CV summary (Dec 31, 2026) */
+  summary: "Full-stack engineer with eight years of experience building web applications for financial services, real estate and gaming.",
+  /** The rest of the CV summary, in first person */
   about: [
-    "I've built multiple websites end to end, from design to deployment and ongoing support.",
-    "I work with cross-functional teams and have led frontend development on several products.",
-    "I use AI tools every day for development, code reviews, testing and documentation, and I review every change myself.",
+    "My background is in frontend development with TypeScript, React and Next.js. I now also build backend services with Node.js, NestJS and MongoDB.",
+    "I've worked on products from design through deployment and ongoing support.",
+    "I use AI tools for development, code reviews, testing and documentation.",
   ],
   linkedin: {
     label: "LinkedIn",
