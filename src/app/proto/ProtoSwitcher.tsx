@@ -4,18 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { protos } from "./protos";
 
-/** Temporary bar for comparing prototypes. Delete with the /proto folder. */
+/** Bar on the hidden prototype pages: back to the home page (the journey) or to the other prototype. */
 export function ProtoSwitcher() {
   const pathname = usePathname();
-  // The journey page has its own travel scene along the bottom; its name in the top bar links back to all prototypes.
-  if (pathname === "/proto/journey") return null;
   return (
     <nav
       aria-label="Prototypes"
       className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/90 p-1 text-sm text-inv-ink shadow-lg backdrop-blur"
     >
       <Link href="/" className="rounded-full px-3 py-2 text-inv-muted transition-colors hover:text-inv-ink">
-        All
+        Home
       </Link>
       {protos.map((p, i) => {
         const active = pathname === p.href;

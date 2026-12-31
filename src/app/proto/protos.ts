@@ -1,3 +1,4 @@
+/** Earlier design prototypes, kept at /proto/* but not linked from the home page. */
 export const protos = [
   {
     href: "/proto/scroll",
@@ -10,11 +11,5 @@ export const protos = [
     name: "The road",
     short: "Road",
     blurb: "One road from 2018 to now. Each project is a stop; walk to it to see what it was.",
-  },
-  {
-    href: "/proto/journey",
-    name: "The journey",
-    short: "Journey",
-    blurb: "One long page read top to bottom, with a pixel-art traveller along the bottom: walking, hiking, riding, then camp.",
   },
 ] as const;

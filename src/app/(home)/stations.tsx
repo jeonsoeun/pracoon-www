@@ -10,10 +10,10 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ProjectImage } from "@/components/ProjectImage";
 import type { Company, Project } from "@/content/projects";
+import { Details } from "./Details";
 import { AwsScene, CasinoScene } from "./PixelScenes";
 
 /** Line colour of each company, a deep shade that sits with its own landscape instead of fighting it: Neowiz wine
@@ -116,22 +116,6 @@ function Skills({ p }: { p: Project }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** The link to the detail page: a pixel button that steps up on hover and presses down on click. */
-function More({ p, c }: { p: Project; c: string }) {
-  return (
-    <Link
-      href={`/projects/${p.slug}`}
-      style={{ "--c": c } as CSSProperties}
-      className={`group inline-flex min-h-12 w-fit items-center gap-3 border-4 px-5 font-label text-base shadow-[4px_4px_0_0_var(--c)] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--c)] active:translate-x-1 active:translate-y-1 active:shadow-none ${
-        "border-[#22203a] bg-[#22203a] text-[#fffaf0]"
-      }`}
-    >
-      More details
-      <PixelIcon name="arrow" className="size-4 transition-transform group-hover:translate-x-1" />
-    </Link>
   );
 }
 
@@ -417,7 +401,7 @@ function StationLayout({ p, c, num, badge, ...rest }: Props & { c: string; num: 
           <p className="text-xl leading-relaxed text-[#22203a]/80">{p.summary}</p>
           <Did p={p} c={c} />
           <Skills p={p} />
-          <More p={p} c={c} />
+          <Details p={p} c={c} badge={badge} />
         </div>
         {Scene ? (
           <Scene alt={p.detail.screens[0]?.alt ?? p.title} className={`w-full max-w-[60dvh] justify-self-center ${frame}`} />

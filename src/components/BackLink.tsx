@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-/** Returns to whichever prototype opened the detail page; falls back to the chooser. */
+/** Returns to whichever prototype opened the detail page; falls back to the home page. */
 export function BackLink() {
   const router = useRouter();
   return (
