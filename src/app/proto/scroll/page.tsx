@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Icon } from "@/components/Icon";
 import { ProjectImage } from "@/components/ProjectImage";
 import { profile } from "@/content/profile";
 import { projects, type Project } from "@/content/projects";
@@ -16,7 +17,7 @@ type Chapter =
   | { kind: "now"; id: string }
   | { kind: "neoply"; id: string }
   | { kind: "switch"; id: string }
-  | { kind: "project"; id: string; project: Project; n: number };
+  | { kind: "project"; id: string; project: Project };
 
 const projectOrder = [
   "custody-otc",
@@ -28,8 +29,7 @@ const projectOrder = [
   "pmang-aws",
   "blockchain-casino",
 ];
-const num = (slug: string) => projectOrder.indexOf(slug) + 1;
-const proj = (slug: string): Chapter => ({ kind: "project", id: slug, project: p(slug), n: num(slug) });
+const proj = (slug: string): Chapter => ({ kind: "project", id: slug, project: p(slug) });
 
 const story: Chapter[] = [
   { kind: "now", id: "hlab" },
@@ -53,6 +53,17 @@ const railGroups = [
   { title: "Education", sub: "", id: "education", items: [] },
 ];
 const darkChapters = new Set<string>([...projectOrder, "education"]);
+/** Short names for the rail and the phone menu, so no title is cut off. */
+const short: Record<string, string> = {
+  "custody-otc": "Custody & OTC",
+  "ai-chess": "AI chess",
+  megasender: "MegaSender",
+  "dubai-real-estate": "Dubai real estate",
+  stablez: "Stablez",
+  "neopin-defi": "NEOPIN DeFi",
+  "pmang-aws": "Pmang to AWS",
+  "blockchain-casino": "Casino games",
+};
 
 const ease = [0.22, 1, 0.36, 1] as const;
 /** Fades all four edges of a project picture to transparent (two masks, intersected). */
@@ -71,8 +82,8 @@ const framing: Record<string, { scale?: number; origin?: string; x?: string; sha
   "blockchain-casino": { scale: 0.75, x: "-5%" },
 };
 const enter = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
+  initial: { y: 24 },
+  whileInView: { y: 0 },
   viewport: { amount: 0.4, once: true },
   transition: { duration: 0.6, ease },
 } as const;
@@ -91,8 +102,8 @@ const stagger = {
   shown: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
 };
 const rise = {
-  hidden: { opacity: 0, y: 28 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
+  hidden: { y: 28 },
+  shown: { y: 0, transition: { duration: 0.7, ease } },
 };
 
 /**
@@ -105,7 +116,7 @@ function BgMark({ src, width, height, className = "" }: { src: string; width: nu
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center px-6 xl:justify-center xl:pr-[19rem] xl:pl-[54%]"
+      className="pointer-events-none absolute inset-0 -z-10 flex items-end justify-end p-6 pb-24 [&>img]:max-w-[45%] xl:items-center xl:justify-center xl:pr-[19rem] xl:pl-[54%] xl:pb-6 xl:[&>img]:max-w-full"
     >
       <Image src={src} alt="" width={width} height={height} className={`h-auto max-h-[62vh] w-auto max-w-full ${className}`} />
     </div>
@@ -130,7 +141,7 @@ function CyclingPictures({ srcs, style }: { srcs: string[]; style: React.CSSProp
           key={src}
           src={src}
           alt=""
-          className="col-start-1 row-start-1 h-auto max-h-[80%] w-auto max-w-full brightness-[0.85] transition-opacity duration-[1200ms] ease-in-out"
+          className="col-start-1 row-start-1 h-auto max-h-[80%] w-auto max-w-full transition-opacity duration-[1200ms] ease-in-out"
           style={{ ...style, opacity: k === i ? 1 : 0 }}
         />
       ))}
@@ -138,8 +149,7 @@ function CyclingPictures({ srcs, style }: { srcs: string[]; style: React.CSSProp
   );
 }
 
-function ProjectSection({ project, n }: { project: Project; n: number }) {
-  const number = String(n).padStart(2, "0");
+function ProjectSection({ project }: { project: Project }) {
   return (
     <section
       id={project.slug}
@@ -150,7 +160,7 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
           image), so it reads as a backdrop with no visible edge. Settles from a slight zoom. */}
       <motion.div
         aria-hidden
-        className="absolute inset-x-0 top-0 -z-10 flex h-[50%] items-center justify-center lg:inset-y-0 lg:right-0 lg:left-[36%] lg:h-auto"
+        className="absolute inset-y-0 right-0 left-[36%] -z-10 hidden items-center justify-center lg:flex"
         initial={{ scale: 1.08 }}
         whileInView={{ scale: 1 }}
         viewport={{ amount: 0.3 }}
@@ -172,7 +182,7 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
           <img
             src={project.image}
             alt=""
-            className="h-auto max-h-[80%] w-auto max-w-full brightness-[0.85]"
+            className="h-auto max-h-[80%] w-auto max-w-full"
             style={{
               maskImage: fadeMask,
               maskComposite: "intersect",
@@ -191,7 +201,12 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
       <div
         aria-hidden
         style={{ opacity: framing[project.slug]?.shade ?? 1 }}
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-ink)_0%,rgb(10_10_10/0.92)_35%,rgb(10_10_10/0.8)_60%,rgb(10_10_10/0.62)_100%)] lg:bg-[linear-gradient(to_right,var(--color-ink)_0%,var(--color-ink)_28%,rgb(10_10_10/0.88)_42%,rgb(10_10_10/0.7)_58%,rgb(10_10_10/0.5)_76%,rgb(10_10_10/0.4)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-ink)_0%,rgb(10_10_10/0.92)_35%,rgb(10_10_10/0.8)_60%,rgb(10_10_10/0.62)_100%)] lg:bg-[linear-gradient(to_right,var(--color-ink)_0%,var(--color-ink)_30%,rgb(10_10_10/0.88)_44%,rgb(10_10_10/0.6)_56%,rgb(10_10_10/0.2)_70%,rgb(10_10_10/0.08)_100%)]"
+      />
+      {/* A dark strip under the right-side menu, so its labels read over a bright picture */}
+      <div
+        aria-hidden
+        className="absolute inset-y-0 right-0 -z-10 hidden w-[17rem] bg-[linear-gradient(to_left,rgb(10_10_10/0.85)_0%,rgb(10_10_10/0.6)_55%,transparent_100%)] md:block lg:w-[20rem]"
       />
       {/* Top and bottom fades, so a picture never ends in a hard line where two screens meet */}
       <div
@@ -204,12 +219,6 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
         className="absolute inset-0 -z-10"
         style={{ background: `radial-gradient(40% 60% at 80% 50%, ${glow[project.company]}, transparent 70%)` }}
       />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-4 bottom-0 -z-10 font-mono text-[clamp(10rem,26vw,24rem)] leading-[0.8] tracking-[-0.06em] text-white/[0.05] md:right-60 lg:right-[20rem]"
-      >
-        {number}
-      </span>
 
       <div className={`grid items-center ${sectionPad}`}>
         <motion.div
@@ -220,9 +229,6 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
           className="grid max-w-2xl content-center gap-6 self-center lg:w-[calc(66.667vw-5rem)] lg:max-w-none"
         >
           <motion.p variants={rise} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
-            <span className="font-mono text-inv-muted">
-              {number}/{String(projectOrder.length).padStart(2, "0")}
-            </span>
             <span className="font-medium text-accent-soft">{project.companyLabel}</span>
             <span className="text-inv-muted">{project.period}</span>
           </motion.p>
@@ -232,6 +238,15 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
           >
             {project.title}
           </motion.h2>
+          {(project.images?.[0] ?? project.image) && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={project.images?.[0] ?? project.image}
+              alt=""
+              className="aspect-[16/10] w-full object-cover object-top lg:hidden"
+              style={{ maskImage: "linear-gradient(to bottom, #000 70%, transparent)" }}
+            />
+          )}
           <motion.p variants={rise} className="text-xl leading-relaxed text-inv-ink/80 sm:text-2xl sm:leading-relaxed">
             {project.summary}
           </motion.p>
@@ -245,7 +260,7 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
           </motion.ul>
           <motion.ul variants={rise} className="flex flex-wrap gap-2">
             {project.skills.map((sk) => (
-              <li key={sk} className="rounded-full bg-white/10 px-3 py-1 text-sm text-inv-ink/85 ring-1 ring-white/10 backdrop-blur-sm">
+              <li key={sk} className="rounded-full bg-white/10 px-3 py-1 text-base text-inv-ink/85 ring-1 ring-white/10 max-sm:[&:nth-child(n+6)]:hidden">
                 {sk}
               </li>
             ))}
@@ -256,9 +271,7 @@ function ProjectSection({ project, n }: { project: Project; n: number }) {
               className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-inv-ink px-6 text-lg font-medium text-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
             >
               More details
-              <span aria-hidden className="transition-transform group-hover:translate-x-1">
-                →
-              </span>
+              <Icon name="arrowRight" className="size-5 transition-transform group-hover:translate-x-1" />
             </Link>
           </motion.div>
         </motion.div>
@@ -276,6 +289,7 @@ export default function ScrollPrototype() {
   useEffect(() => {
     const root = scroller.current;
     if (!root) return;
+    root.focus({ preventScroll: true });
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -291,6 +305,20 @@ export default function ScrollPrototype() {
     return () => io.disconnect();
   }, []);
 
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const opener = menuBtn.current;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      opener?.focus({ preventScroll: true });
+    };
+  }, [menuOpen]);
+
   const go = (id: string) => {
     setMenuOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -301,7 +329,7 @@ export default function ScrollPrototype() {
   const activeGroup = railGroups.find((g) => g.id === active || (g.items as string[]).includes(active))?.id;
 
   return (
-    <div ref={scroller} className="relative h-dvh snap-y snap-proximity overflow-y-auto scroll-smooth md:snap-mandatory">
+    <div ref={scroller} tabIndex={-1} className="relative h-dvh snap-y outline-none snap-proximity overflow-y-auto scroll-smooth md:snap-mandatory">
       {/* Intro */}
       <section
         id="intro"
@@ -326,7 +354,7 @@ export default function ScrollPrototype() {
           <div className="grid gap-3">
             <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{profile.summary}</p>
             {profile.about.map((line) => (
-              <p key={line} className="text-lg leading-relaxed text-muted">
+              <p key={line} className="text-lg leading-relaxed text-muted max-sm:hidden">
                 {line}
               </p>
             ))}
@@ -345,7 +373,7 @@ export default function ScrollPrototype() {
               onClick={() => go(story[0].id)}
               className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-lg text-ink ring-1 ring-line transition-colors hover:bg-surface"
             >
-              Latest work <span aria-hidden>↓</span>
+              Latest work <Icon name="arrowRight" className="size-5 rotate-90" />
             </button>
           </div>
         </motion.div>
@@ -374,9 +402,7 @@ export default function ScrollPrototype() {
               <span className="text-base text-muted">
                 {c.place} · {c.count}
               </span>
-              <span aria-hidden className="justify-self-end text-lg transition-transform group-hover:translate-x-1">
-                →
-              </span>
+              <Icon name="arrowRight" className="size-5 justify-self-end transition-transform group-hover:translate-x-1" />
             </button>
           ))}
         </motion.nav>
@@ -427,7 +453,7 @@ export default function ScrollPrototype() {
                 animate={played ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.06 }}
                 transition={{ duration: 1, ease, delay: 0.6 }}
               >
-                <BgMark src="/logos/neowiz-mark.svg" width={168} height={168} className="h-[60vh]! object-contain opacity-10 xl:opacity-20" />
+                <BgMark src="/logos/neowiz-mark.svg" width={168} height={168} className="h-[60vh]! object-contain opacity-10" />
               </motion.div>
               <div className="grid gap-6">
                 <p className="text-lg text-muted">Apr 2018 – Dec 2021 · Seoul, Korea</p>
@@ -443,7 +469,7 @@ export default function ScrollPrototype() {
             </section>
           );
 
-        return <ProjectSection key={c.id} project={c.project} n={c.n} />;
+        return <ProjectSection key={c.id} project={c.project} />;
       })}
 
       {/* Education */}
@@ -475,7 +501,7 @@ export default function ScrollPrototype() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 16 }}
             className={`fixed top-1/2 right-4 z-40 hidden w-52 -translate-y-1/2 rounded-2xl p-3 transition-colors md:block lg:right-7 lg:w-60 ${
-              dark ? "bg-black/60 text-inv-muted backdrop-blur-md" : "text-muted"
+              dark ? "text-inv-ink/75 [text-shadow:0_1px_10px_rgb(0_0_0/0.9)]" : "text-muted"
             }`}
           >
             <ol className="grid grid-cols-1 gap-4">
@@ -502,11 +528,11 @@ export default function ScrollPrototype() {
                           type="button"
                           onClick={() => go(slug)}
                           aria-current={on ? "true" : undefined}
-                          className={`group flex min-h-8 min-w-0 items-center justify-end gap-3 text-right text-[15px] transition-colors hover:text-accent ${
+                          className={`group flex min-h-8 min-w-0 items-center justify-end gap-3 text-right text-base transition-colors hover:text-accent ${
                             on ? (dark ? "text-inv-ink" : "text-ink") : ""
                           }`}
                         >
-                          <span className="truncate">{p(slug).title}</span>
+                          <span className="whitespace-nowrap">{short[slug]}</span>
                           <span
                             aria-hidden
                             className={`h-px shrink-0 bg-current transition-all ${on ? "w-8" : "w-3 group-hover:w-5"}`}
@@ -530,6 +556,7 @@ export default function ScrollPrototype() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
+            ref={menuBtn}
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
             aria-controls="chapter-menu"
@@ -556,6 +583,7 @@ export default function ScrollPrototype() {
           >
             <div className="flex justify-end">
               <button
+                ref={closeBtn}
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 className="inline-flex min-h-11 items-center rounded-full px-5 text-base ring-1 ring-inv-muted/40"
@@ -585,7 +613,7 @@ export default function ScrollPrototype() {
                         slug === active ? "text-accent-soft" : ""
                       }`}
                     >
-                      {p(slug).title}
+                      {short[slug]}
                     </button>
                   ))}
                 </motion.li>

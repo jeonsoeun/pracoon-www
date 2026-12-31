@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Icon } from "@/components/Icon";
 import { ProjectImage } from "@/components/ProjectImage";
 import { profile } from "@/content/profile";
 import { projects, type Project } from "@/content/projects";
-import { RoadWorld } from "./RoadWorld";
+import { RoadWorld, stopStageX } from "./RoadWorld";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -17,18 +18,23 @@ function Panel({
   project: Project;
   onClose: () => void;
 }) {
+  const reduce = useReducedMotion();
+  const title = useRef<HTMLHeadingElement>(null);
+  // Focus moves into the panel when it opens, so keyboard and screen-reader users land on the project.
+  useEffect(() => title.current?.focus({ preventScroll: true }), [project.slug]);
+  const offset = reduce ? 0 : 40;
   return (
     <motion.aside
       role="dialog"
       aria-modal="false"
       aria-labelledby="panel-title"
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: offset }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 40 }}
+      exit={{ opacity: 0, y: offset }}
       transition={{ duration: 0.35, ease }}
-      className="fixed inset-x-3 bottom-20 z-50 max-h-[70dvh] overflow-y-auto rounded-2xl bg-[#121317] p-6 text-inv-ink shadow-2xl ring-1 shadow-black ring-white/10 sm:p-8 md:inset-x-auto md:top-6 md:right-6 md:bottom-6 md:max-h-none md:w-[28rem]"
+      className="fixed inset-x-3 bottom-20 z-50 flex max-h-[70dvh] flex-col overflow-hidden rounded-2xl bg-[#121317] text-inv-ink shadow-2xl ring-1 shadow-black ring-white/10 md:inset-x-auto md:top-6 md:right-6 md:bottom-6 md:max-h-none md:w-[28rem]"
     >
-      <div className="grid gap-5">
+      <div className="grid gap-5 overflow-y-auto p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <p className="text-base font-medium text-inv-muted">
             {project.companyLabel} · {project.period}
@@ -39,12 +45,14 @@ function Panel({
             className="-mt-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-inv-muted transition-colors hover:bg-white/10 hover:text-inv-ink"
             aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <h2
+          ref={title}
+          tabIndex={-1}
           id="panel-title"
-          className="text-3xl leading-tight tracking-[-0.03em] sm:text-4xl"
+          className="text-3xl outline-none leading-tight tracking-[-0.03em] sm:text-4xl"
         >
           {project.title}
         </h2>
@@ -76,17 +84,18 @@ function Panel({
             </li>
           ))}
         </ul>
+      </div>
+      {/* the way to the detail page stays in view however long the project is */}
+      <div className="border-t border-white/10 px-6 py-4 sm:px-8">
         <Link
           href={`/projects/${project.slug}`}
           className="group inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-inv-ink px-6 text-lg text-ink transition-transform hover:-translate-y-0.5"
         >
           More details
-          <span
-            aria-hidden
-            className="transition-transform group-hover:translate-x-1"
-          >
-            →
-          </span>
+          <Icon
+            name="arrowRight"
+            className="size-5 transition-transform group-hover:translate-x-1"
+          />
         </Link>
       </div>
     </motion.aside>
@@ -96,34 +105,49 @@ function Panel({
 export default function RoadPrototype() {
   const [selected, setSelected] = useState<Project | null>(null);
   const [view, setView] = useState<"map" | "list">("map");
+  const reduce = useReducedMotion();
+  // The control that opened the panel gets focus back when it closes.
+  const opener = useRef<HTMLElement | null>(null);
+  const open = (p: Project | null) => {
+    if (p && !selected) opener.current = document.activeElement as HTMLElement | null;
+    setSelected(p);
+  };
+  const close = () => {
+    setSelected(null);
+    opener.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSelected(null);
+      opener.current?.focus({ preventScroll: true });
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // The open panel covers the right 30rem of a wide screen: the map slides left only when the picked stop is under it.
+  const shift = selected && stopStageX(selected.slug) > 0.55;
 
   return (
-    <main
-      className="min-h-dvh bg-ink pb-32 text-inv-ink"
-      style={{
-        backgroundImage:
-          "radial-gradient(70rem 40rem at 60% 70%, rgb(120 160 255 / 0.07), transparent 70%), radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px)",
-        backgroundSize: "auto, 22px 22px",
-      }}
-    >
+    <main className="min-h-dvh bg-ink pb-32 text-inv-ink">
       {/* Intro */}
-      <header className="mx-auto grid max-w-6xl gap-6 px-5 pt-16 pb-6 sm:px-8 sm:pt-24">
+      <header className="mx-auto grid max-w-6xl gap-6 px-5 pt-12 pb-2 sm:px-8 sm:pt-16">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: reduce ? 0 : 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease }}
           className="grid gap-5"
         >
-          <p className="text-lg font-medium text-inv-muted">
-            {profile.role} · {profile.experience} · {profile.location}
+          <p className="flex flex-wrap gap-x-2 text-lg font-medium text-inv-muted">
+            {[profile.role, profile.experience, profile.location].map((t, i) => (
+              <span key={t} className="whitespace-nowrap">
+                {i > 0 && <span aria-hidden>· </span>}
+                {t}
+              </span>
+            ))}
           </p>
-          <h1 className="text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.92] tracking-[-0.045em]">
+          <h1 className="text-[clamp(3.25rem,8vw,6rem)] leading-[0.92] tracking-[-0.04em] text-balance">
             {profile.name}
           </h1>
           <p className="max-w-3xl text-xl leading-relaxed">{profile.summary}</p>
@@ -181,10 +205,10 @@ export default function RoadPrototype() {
         // stop in view.
         <div
           className={`mx-auto max-w-[90rem] px-2 transition-transform duration-500 ease-out sm:px-6 ${
-            selected ? "md:-translate-x-56" : ""
+            shift ? "md:-translate-x-56" : ""
           }`}
         >
-          <RoadWorld selected={selected} onSelect={setSelected} />
+          <RoadWorld selected={selected} onSelect={open} />
         </div>
       ) : (
         <ol className="mx-auto grid max-w-6xl gap-3 px-5 pt-8 sm:px-8">
@@ -211,12 +235,10 @@ export default function RoadPrototype() {
                     {p.summary}
                   </span>
                 </span>
-                <span
-                  aria-hidden
-                  className="hidden text-xl transition-transform group-hover:translate-x-1 sm:block"
-                >
-                  →
-                </span>
+                <Icon
+                  name="arrowRight"
+                  className="hidden size-6 transition-transform group-hover:translate-x-1 sm:block"
+                />
               </Link>
             </li>
           ))}
@@ -239,7 +261,7 @@ export default function RoadPrototype() {
           <Panel
             key={selected.slug}
             project={selected}
-            onClose={() => setSelected(null)}
+            onClose={close}
           />
         )}
       </AnimatePresence>

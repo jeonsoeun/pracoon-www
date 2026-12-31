@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ProjectImage } from "@/components/ProjectImage";
+import { Icon } from "@/components/Icon";
 import { projects, type Project } from "@/content/projects";
 
 /*
@@ -25,7 +25,7 @@ import { projects, type Project } from "@/content/projects";
 const CAMERA = "rotateX(55deg) rotateZ(30deg)";
 const FACE_SCREEN = "rotateZ(-30deg) rotateX(-55deg)";
 
-const WORLD_W = 1160;
+const WORLD_W = 1090;
 const WORLD_H = 860;
 const ORIGIN_X = 470; // screen position of world (0,0) inside the stage
 const ORIGIN_Y = 110;
@@ -35,8 +35,8 @@ const MIN_SCALE = 0.75;
 
 const A = { x: 40, y: 230 };
 const B = { x: 930, y: 230 };
-const C = { x: 930, y: 700 };
-const D = { x: 40, y: 700 };
+const C = { x: 930, y: 580 };
+const D = { x: 40, y: 580 };
 const AB = B.x - A.x;
 const BC = C.y - B.y;
 const ROAD_LEN = AB + BC + (C.x - D.x);
@@ -108,11 +108,11 @@ const stopList: Stop[] = [
     side: "back",
     note: "Pangyo → Abu Dhabi",
   },
-  { slug: "stablez", zone: "abudhabi", x: 810, side: "front" },
-  { slug: "dubai-real-estate", zone: "abudhabi", x: 645, side: "front" },
+  { slug: "stablez", zone: "abudhabi", x: 820, side: "front" },
+  { slug: "dubai-real-estate", zone: "abudhabi", x: 650, side: "front" },
   { slug: "megasender", zone: "abudhabi", x: 480, side: "front" },
-  { slug: "ai-chess", zone: "abudhabi", x: 315, side: "front" },
-  { slug: "custody-otc", zone: "abudhabi", x: 150, side: "front" },
+  { slug: "ai-chess", zone: "abudhabi", x: 310, side: "front" },
+  { slug: "custody-otc", zone: "abudhabi", x: 140, side: "front" },
 ];
 
 const PAD = 88;
@@ -126,10 +126,17 @@ const stops: PlacedStop[] = stopList.map((st) => ({
   ...st,
   project: projects.find((p) => p.slug === st.slug)!,
   cx: st.x,
-  cy: st.side === "back" ? 118 : 600,
+  cy: st.side === "back" ? 150 : 770,
   s: st.side === "back" ? st.x - A.x : AB + BC + (C.x - st.x),
 }));
 const START_S = ROAD_LEN - 20;
+
+/** Where a stop sits across the stage, 0 (left) to 1 (right), before scaling. */
+export function stopStageX(slug: string) {
+  const st = stops.find((p) => p.slug === slug);
+  if (!st) return 0.5;
+  return (ORIGIN_X + st.cx * Math.cos(Math.PI / 6) - st.cy * Math.sin(Math.PI / 6)) / STAGE_W;
+}
 
 function Slab({
   x,
@@ -224,35 +231,6 @@ function Billboard({
   );
 }
 
-/** Big letters painted on the ground, lying flat in the world plane. */
-function Painted({
-  x,
-  y,
-  name,
-  sub,
-  color,
-}: {
-  x: number;
-  y: number;
-  name: string;
-  sub: string;
-  color: string;
-}) {
-  return (
-    <span
-      className="absolute grid gap-1.5 leading-none whitespace-nowrap"
-      style={{ left: x, top: y, color, transform: "translateZ(1px)" }}
-    >
-      <span className="text-[40px] font-semibold tracking-[0.08em]">
-        {name}
-      </span>
-      <span className="text-[17px] font-medium tracking-[0.14em] opacity-70">
-        {sub}
-      </span>
-    </span>
-  );
-}
-
 const dashesX =
   "repeating-linear-gradient(90deg, rgb(255 230 170 / 0.7) 0 18px, transparent 18px 38px)";
 const dashesY =
@@ -317,6 +295,7 @@ function StopCard({
   onPick: () => void;
 }) {
   const t = zone[stop.zone];
+  const reduce = useReducedMotion();
   return (
     <>
       {/* the stop's pad beside the road */}
@@ -336,43 +315,34 @@ function StopCard({
             : "inset 0 0 0 1px rgb(255 255 255 / 0.1)",
         }}
       />
-      {/* the sign on its post */}
+      {/* the sign on its post: title and when, in the zone's own colour */}
       <Billboard x={stop.cx} y={stop.cy} className="grid justify-items-center">
         <motion.button
           type="button"
           onClick={onPick}
           aria-label={`${stop.project.title}, ${stop.project.companyLabel}, ${stop.project.period}`}
-          className={`pointer-events-auto grid w-[140px] gap-1.5 rounded-lg bg-[#15171c] p-1.5 text-left shadow-lg ring-1 shadow-black/60 transition-[box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-            active ? "ring-2" : "ring-white/10 hover:ring-white/30"
-          }`}
-          style={active ? { ["--tw-ring-color" as string]: t.ink } : undefined}
-          animate={{ y: active ? -8 : 0 }}
-          whileHover={{ y: -5 }}
+          aria-pressed={active}
+          className="pointer-events-auto grid w-[156px] gap-1 rounded-lg border-t-[3px] bg-[#15171c] px-3 pt-2 pb-2.5 text-left shadow-[0_10px_24px_-8px_rgb(0_0_0/0.7)] ring-1 transition-[box-shadow,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          style={{
+            borderColor: t.ink,
+            ["--tw-ring-color" as string]: active ? t.ink : "rgb(255 255 255 / 0.1)",
+            background: active ? "#1d2027" : undefined,
+          }}
+          animate={{ y: active && !reduce ? -8 : 0 }}
+          whileHover={reduce ? undefined : { y: -5 }}
           transition={{ type: "spring", stiffness: 320, damping: 22 }}
         >
-          <span className="block overflow-hidden rounded-md">
-            <ProjectImage
-              src={stop.project.image}
-              alt=""
-              code={stop.project.code}
-              sizes="140px"
-              tone="dark"
-              className="aspect-[16/10] w-full"
-            />
+          <span
+            className="text-[13px] leading-tight font-medium tabular-nums"
+            style={{ color: t.ink }}
+          >
+            {stop.project.period}
           </span>
-          <span className="line-clamp-3 px-0.5 pb-0.5 text-sm leading-snug font-medium text-inv-ink">
+          <span className="line-clamp-3 text-base leading-snug font-medium text-balance text-inv-ink">
             {stop.project.title}
           </span>
-          {stop.note && (
-            <span
-              className="px-0.5 text-xs leading-snug font-medium"
-              style={{ color: zone.pangyo.ink }}
-            >
-              {stop.note}
-            </span>
-          )}
         </motion.button>
-        <span aria-hidden className="h-7 w-0.5 rounded-b bg-white/35" />
+        <span aria-hidden className="h-4 w-0.5 rounded-b bg-white/35" />
       </Billboard>
     </>
   );
@@ -384,20 +354,10 @@ function Plane() {
     <motion.div
       aria-hidden
       className="pointer-events-none absolute top-0 left-0 h-0 w-0 [transform-style:preserve-3d]"
-      initial={{ x: 1065, y: 90, z: 0 }}
-      animate={
-        reduce ? { y: 430, z: 90 } : { y: [90, 430, 780], z: [0, 120, 0] }
-      }
-      transition={
-        reduce
-          ? { duration: 0 }
-          : {
-              duration: 4.2,
-              ease: "easeInOut",
-              repeat: Infinity,
-              repeatDelay: 1.4,
-            }
-      }
+      initial={{ x: 1015, y: reduce ? 780 : 90, z: 0 }}
+      whileInView={reduce ? undefined : { y: [90, 430, 780], z: [0, 120, 0] }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 3.6, ease: "easeInOut" }}
     >
       <div
         className="absolute top-0 left-0 h-0 w-0 [transform-style:preserve-3d]"
@@ -437,7 +397,7 @@ function Avatar({
     (t, d) => [...t, t[t.length - 1] + d / (total || 1)],
     [0],
   );
-  const duration = reduce || total === 0 ? 0 : Math.min(2.8, 0.3 + total / 600);
+  const duration = reduce || total === 0 ? 0 : Math.min(1.2, 0.25 + total / 900);
 
   return (
     <motion.div
@@ -461,11 +421,17 @@ function Avatar({
             ease: "easeInOut",
           }}
         >
-          <span className="h-7 w-7 rounded-full bg-inv-ink ring-4 ring-ink" />
-          <span
-            className="-mt-1 h-9 w-9 rounded-t-full rounded-b-md ring-4 ring-ink"
-            style={{ background: zone.abudhabi.ink }}
-          />
+          <svg width="34" height="52" viewBox="0 0 34 52" aria-hidden>
+            {/* legs */}
+            <rect x="11" y="38" width="5" height="13" rx="2" fill="#3d4f7a" />
+            <rect x="18" y="38" width="5" height="13" rx="2" fill="#3d4f7a" />
+            {/* top */}
+            <path d="M7 40 Q7 24 17 24 Q27 24 27 40 Z" fill="#e96b6b" />
+            {/* head and chin-length bob */}
+            <path d="M5 16 Q5 2 17 2 Q29 2 29 16 L29 24 Q24 23 23 19 L11 19 Q10 23 5 24 Z" fill="#3a281e" />
+            <ellipse cx="17" cy="14" rx="8" ry="8.5" fill="#f1c7a0" />
+            <path d="M8.5 11 Q11 4 17 4.5 Q24 4 26 11 Q20 8 8.5 11 Z" fill="#3a281e" />
+          </svg>
         </motion.div>
       </div>
     </motion.div>
@@ -505,7 +471,7 @@ export function RoadWorld({
   }, []);
 
   const pick = (stop: PlacedStop) => {
-    onSelect(null);
+    onSelect(stop.project);
     setWalkingTo(stop);
     setPath(walk(s, stop.s));
     setS(stop.s);
@@ -525,7 +491,7 @@ export function RoadWorld({
         }}
         className="relative w-full overflow-x-auto overflow-y-hidden overscroll-x-contain"
         style={{
-          height: STAGE_H * scale,
+          height: (scale < 1 ? STAGE_H - 70 : STAGE_H) * scale,
           maskImage: overflows && !atEnd ? "linear-gradient(to left, transparent, black 72px)" : undefined,
         }}
       >
@@ -579,32 +545,36 @@ export function RoadWorld({
                 c={zone.abudhabi}
                 glow={zone.abudhabi.glow}
               />
-              <Slab x={860} y={0} w={300} h={860} c={airport}>
-                {/* runway */}
-                <span className="absolute top-10 bottom-10 left-[150px] w-[110px] rounded-sm bg-[#2a2c32]">
-                  <span
-                    className="absolute inset-y-4 left-1/2 w-[3px] -translate-x-1/2"
-                    style={{ background: dashesY }}
-                  />
-                </span>
+              <Slab x={860} y={0} w={230} h={860} c={airport}>
+                {/* runway: solid white edges and threshold stripes at both ends */}
+                <span className="absolute top-8 bottom-8 left-[122px] w-[84px] rounded-sm border-x-2 border-white/55 bg-[#26282d]">
+                  {["top-2", "bottom-2"].map((pos) => (
+                    <span
+                      key={pos}
+                      className={`absolute inset-x-2 ${pos} h-9`}
+                      style={{
+                        background:
+                          "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.6) 0 5px, transparent 5px 10px)",
+                      }}
+                    />
+                  ))}
+</span>
               </Slab>
 
-              <Painted
-                x={570}
-                y={268}
-                name="NEOPLY"
-                sub="PANGYO · 2021 – 2022"
-                color={zone.pangyo.ink}
-              />
-              <Painted
-                x={90}
-                y={762}
-                name="H LAB"
-                sub="ABU DHABI · 2022 – NOW"
-                color={zone.abudhabi.ink}
-              />
-
               <Road />
+              {[
+                { x: 470, y: A.y + 34, year: "2021" },
+                { x: B.x + 36, y: B.y + 40, year: "Nov 2022" },
+              ].map((m) => (
+                <span
+                  key={m.year}
+                  aria-hidden
+                  className="absolute text-[15px] font-semibold tracking-[0.1em] whitespace-nowrap text-white/55 tabular-nums"
+                  style={{ left: m.x, top: m.y, transform: "translateZ(2px)" }}
+                >
+                  {m.year}
+                </span>
+              ))}
 
               {stops.map((st) => (
                 <StopCard
@@ -617,28 +587,33 @@ export function RoadWorld({
 
               <Plane />
 
-              {/* Neowiz's name floats in the open space left of its land: painted on the ground it would sit under the
-                front-row signs */}
-              <Billboard x={-130} y={70} className="whitespace-nowrap">
-                <span
-                  className="grid justify-items-start gap-1 leading-none"
-                  style={{ color: zone.seoul.ink }}
-                >
-                  <span className="text-[34px] font-semibold tracking-[0.08em]">
-                    NEOWIZ
+              {/* every company's name floats beside its land, so no sign ever covers it */}
+              {[
+                { x: -130, y: 70, name: "NEOWIZ", sub: "SEOUL · 2018 – 2021", ink: zone.seoul.ink },
+                { x: 560, y: -60, name: "NEOPLY", sub: "PANGYO · 2021 – 2022", ink: zone.pangyo.ink },
+                { x: 250, y: 960, name: "H LAB", sub: "ABU DHABI · 2022 – NOW", ink: zone.abudhabi.ink },
+              ].map((c) => (
+                <Billboard key={c.name} x={c.x} y={c.y} className="whitespace-nowrap">
+                  <span
+                    className="grid justify-items-start gap-1 leading-none"
+                    style={{ color: c.ink }}
+                  >
+                    <span className="text-[34px] font-semibold tracking-[0.08em]">
+                      {c.name}
+                    </span>
+                    <span className="text-[15px] font-medium tracking-[0.14em] opacity-75">
+                      {c.sub}
+                    </span>
                   </span>
-                  <span className="text-[15px] font-medium tracking-[0.14em] opacity-70">
-                    SEOUL · 2018 – 2021
-                  </span>
-                </span>
-              </Billboard>
+                </Billboard>
+              ))}
 
               {/* the move between the two pieces of land */}
-              <Billboard x={1010} y={10} className="whitespace-nowrap">
+              <Billboard x={1000} y={400} z={60} className="whitespace-nowrap">
                 <span className="grid justify-items-center rounded-lg bg-[#15171c] px-4 py-2 text-inv-ink shadow-lg ring-1 shadow-black/60 ring-white/10">
                   <span className="flex items-center gap-2 text-lg leading-tight font-medium">
                     <span style={{ color: zone.pangyo.ink }}>NEOPLY</span>
-                    <span aria-hidden>→</span>
+                    <Icon name="arrowRight" className="size-4" />
                     <span style={{ color: zone.abudhabi.ink }}>H LAB</span>
                   </span>
                   <span className="text-sm leading-tight opacity-80">
@@ -663,8 +638,8 @@ export function RoadWorld({
 
               {/* road end */}
               <Billboard
-                x={D.x + 10}
-                y={D.y + 70}
+                x={D.x - 40}
+                y={D.y + 10}
                 className="whitespace-nowrap"
               >
                 <span
@@ -678,10 +653,7 @@ export function RoadWorld({
               <Avatar
                 key={path.map((p) => `${p.x},${p.y}`).join("|")}
                 path={path}
-                onArrive={() => {
-                  if (walkingTo) onSelect(walkingTo.project);
-                  setWalkingTo(null);
-                }}
+                onArrive={() => setWalkingTo(null)}
               />
             </div>
           </div>
@@ -693,7 +665,9 @@ export function RoadWorld({
           className="pointer-events-none absolute right-2 bottom-[14%]"
         >
           <span className="block rounded-full bg-white/10 px-3 py-1.5 text-sm whitespace-nowrap text-inv-ink ring-1 ring-white/15 backdrop-blur">
-            Swipe →
+            <span className="inline-flex items-center gap-1.5">
+              Swipe <Icon name="arrowRight" className="size-4" />
+            </span>
           </span>
         </div>
       )}

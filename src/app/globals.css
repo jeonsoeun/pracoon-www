@@ -18,6 +18,13 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
+/* Journey faces, loaded only by the journey prototype (src/app/proto/journey/layout.tsx). "inline" puts the
+   font variables into each utility, so they resolve on the element where the journey layout defines them. */
+@theme inline {
+  --font-display: var(--font-display-face), var(--font-work-sans), system-ui, sans-serif;
+  --font-label: var(--font-label-face), ui-monospace, monospace;
+}
+
 html {
   background: var(--color-bg);
   color: var(--color-ink);
@@ -45,3 +52,16 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* A hard on/off blink for pixel markers (journey prototype). */
+@keyframes blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* A star dims and shrinks, then comes back. */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+

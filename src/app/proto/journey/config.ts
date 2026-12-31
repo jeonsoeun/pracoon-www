@@ -33,12 +33,18 @@ export const journeyConfig = {
     sceneFadeMs: 600,
     /** Give up waiting for fonts and first images after this long (ms) and start anyway */
     maxWaitMs: 2500,
+    /** The page opens at the bottom (the start of the trip) and scrolls itself back to the top over this long (ms),
+     *  so the trip plays from the first job to now. Any wheel, touch, key or click stops it. */
+    autoScrollMs: 5000,
+    /** Pause at the bottom, with the scene visible, before the scroll up starts (ms) */
+    autoScrollDelayMs: 500,
   },
 
   character: {
     /** Where she stands on the first screen, as a share of the screen width */
     startX: 0.05,
-    /** Where she makes camp in the fourth section; moved left if the camp would not fit */
+    /** Where the tent stands at camp, as a share of the screen width; moved left if the camp would not fit.
+     *  The SUV parks just left of it, so that is where the journey ends. */
     campX: 0.85,
   },
 
@@ -50,23 +56,26 @@ export const journeyConfig = {
   idleBelow: 0.02,
 
   /** Frames per second of each animation */
-  fps: { walk: 8, hike: 7, scooter: 12, idle: 3.5, fire: 8 },
+  fps: { walk: 8, hike: 7, scooter: 12, drive: 10, idle: 3.5, fire: 8 },
 
-  /** How far the landscape moves per section, relative to the first (walk 1, hike 0.8, scooter 2, camp 0) */
-  bgSpeed: [1, 0.8, 2, 0] as const,
-  /** Distance of one section at speed 1, in scene pixels */
+  /** How far the landscape moves per stage, at speed 1 = `sectionTravel` (university walk 0.35, hike 0.8, scooter 2, SUV 2.6, camp 0) */
+  bgSpeed: [0.35, 0.8, 2, 2.6, 0] as const,
+  /** How much of the walk across the screen each travelling stage covers (university, Neowiz, NEOPLY, H LAB). The
+   *  university is one short screen, so it covers less; otherwise the walker would rush across it. */
+  stageShare: [0.35, 1, 1, 1] as const,
+  /** Distance of one stage at speed 1, in scene pixels */
   sectionTravel: 520,
 
   /** Depth: how much of the travel each layer moves */
   parallax: { clouds: 0.05, mountains: 0.15, farForest: 0.35, nearTrees: 0.7, ground: 1, foreground: 1.2 },
 
-  /** Props per 100 scene pixels, per section (walk, hike, scooter). Camp uses fixed props */
+  /** Props per 100 scene pixels, per stage (walk, hike, scooter, SUV, camp) */
   density: {
-    flowers: [9, 2, 1],
-    nearTrees: [0.9, 2.4, 1.2],
-    farForest: [0, 7, 3],
-    bushes: [0.5, 1.6, 0.6],
-    foreground: [0.25, 0.8, 0.2],
+    flowers: [9, 2, 1, 0, 1],
+    nearTrees: [0.9, 2.4, 1.2, 0.5, 1.2],
+    farForest: [0, 7, 3, 0.6, 3],
+    bushes: [0.5, 1.6, 0.6, 0.3, 0.6],
+    foreground: [0.25, 0.8, 0.2, 0.08, 0],
   },
 
   /** Wind clock speed; 1 = the sway plays at each sprite's own fps. Runs on its own, not with the scroll */
@@ -84,12 +93,16 @@ export const journeyConfig = {
     scooterRide: { frameW: 30, frameH: 24, frames: 4, fps: 12, anchor: { x: 15, y: 24 } },
     scooterIdle: { frameW: 30, frameH: 24, frames: 2, fps: 3.5, anchor: { x: 15, y: 24 } },
     campSit: { frameW: 16, frameH: 20, frames: 2, fps: 3.5, anchor: { x: 8, y: 20 } },
-    truck: { frameW: 40, frameH: 20, frames: 1, fps: 1, anchor: { x: 20, y: 20 } },
+    suv: { frameW: 40, frameH: 20, frames: 1, fps: 1, anchor: { x: 20, y: 20 } },
+    suvDrive: { frameW: 40, frameH: 20, frames: 4, fps: 10, anchor: { x: 20, y: 20 } },
+    /** Kept for a later stage; not on screen yet. */
+    pickup: { frameW: 40, frameH: 20, frames: 1, fps: 1, anchor: { x: 20, y: 20 } },
     tent: { frameW: 26, frameH: 16, frames: 1, fps: 1, anchor: { x: 13, y: 16 } },
     fire: { frameW: 10, frameH: 12, frames: 3, fps: 8, anchor: { x: 5, y: 12 } },
     lantern: { frameW: 6, frameH: 16, frames: 2, fps: 4, anchor: { x: 3, y: 16 } },
     tree: { frameW: 18, frameH: 26, frames: 3, fps: 2, anchor: { x: 9, y: 26 } },
     conifer: { frameW: 12, frameH: 28, frames: 3, fps: 2, anchor: { x: 6, y: 28 } },
+    palm: { frameW: 18, frameH: 28, frames: 3, fps: 2, anchor: { x: 8, y: 28 } },
     bush: { frameW: 14, frameH: 8, frames: 2, fps: 2.5, anchor: { x: 7, y: 8 } },
     coverBush: { frameW: 26, frameH: 26, frames: 2, fps: 2.5, anchor: { x: 13, y: 26 } },
     flower: { frameW: 3, frameH: 5, frames: 3, fps: 3, anchor: { x: 1, y: 5 } },

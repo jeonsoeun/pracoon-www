@@ -39,7 +39,7 @@ export function NameSwap({
   );
 }
 
-/** One line on a light company screen, about 150px tall: `from ---✈--- to`, with the plane flying left to right. */
+/** One line on a light company screen, about 150px tall: `from ---✈--- to`, with the plane flying once from left to right. */
 export function MoveLine({ from, to, note }: { from: string; to: string; note: string }) {
   const reduce = useReducedMotion();
   return (
@@ -51,17 +51,11 @@ export function MoveLine({ from, to, note }: { from: string; to: string; note: s
           <motion.svg
             viewBox="-26 -22 52 44"
             className="absolute top-1/2 h-9 w-11 -translate-x-1/2 -translate-y-1/2 text-accent"
-            initial={false}
-            animate={
-              reduce
-                ? { left: "50%", opacity: 1 }
-                : { left: ["0%", "100%"], opacity: [0, 1, 1, 0] }
-            }
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { duration: 3.2, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6, times: [0, 0.15, 0.85, 1] }
-            }
+            // One flight when the line comes into view, then the plane rests at the H LAB end.
+            initial={{ left: reduce ? "92%" : "0%", opacity: 1 }}
+            whileInView={reduce ? undefined : { left: "92%" }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 2.4, ease: "easeInOut" }}
           >
             <path
               d="M22 0 L4 -4 L-6 -20 L-12 -20 L-6 -4 L-16 -3 L-21 -10 L-25 -10 L-22 0 L-25 10 L-21 10 L-16 3 L-6 4 L-12 20 L-6 20 L4 4 Z"

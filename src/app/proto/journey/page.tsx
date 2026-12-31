@@ -1,47 +1,66 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ProjectImage } from "@/components/ProjectImage";
+import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { projects, type Project } from "@/content/projects";
+import { projects, type Company } from "@/content/projects";
 import { journeyConfig as cfg } from "./config";
+import { badgeColor, lineColor, PixelIcon, Stars, StationScreen, SubwayLine } from "./stations";
+import { NightSky } from "./NightSky";
 import { TravelScene } from "./TravelScene";
 
-/** The four legs of the trip, top to bottom. Projects inside each run oldest first, like the walk. */
+/** The page lists the newest work first: About, H LAB, NEOPLY, Neowiz, and the projects in each newest first.
+ *  The trip runs the other way, from Neowiz at the bottom of the page up to the camp at the top. */
 const legs = [
   {
-    id: "neowiz",
-    nav: "Neowiz",
-    meta: "Apr 2018 – Dec 2021 · Seoul, Korea",
-    title: "Neowiz",
+    id: "about",
+    meta: "",
+    title: "",
+    ground: "",
+    color: "",
+    intro: "",
+    slugs: [] as string[],
+  },
+  {
+    id: "hlab",
+    meta: "Nov 2022 – now · Abu Dhabi, UAE",
+    title: "H LAB",
+    /** Section ground: the light end of the travel scene's sky in this stage (desert road, SUV). */
+    ground: "#fde9c6",
+    color: lineColor["H LAB"],
     intro:
-      "Joined as an intern in 2018 and spent three and a half years as a frontend engineer, building blockchain casino games and moving the Pmang web services to AWS.",
-    slugs: ["blockchain-casino", "pmang-aws"],
+      "The same team, now in Abu Dhabi. After NEOPIN DeFi I built a multichain staking service, a real estate platform, a bulk token sender, an AI chess tournament and now a custody and OTC platform.",
+    slugs: ["custody-otc", "ai-chess", "megasender", "dubai-real-estate", "stablez"],
   },
   {
     id: "neoply",
-    nav: "NEOPLY",
     meta: "Dec 2021 – 2025 · Pangyo, then Abu Dhabi",
     title: "NEOPLY",
+    /** coast road by the sea, scooter */
+    ground: "#e4f3f2",
+    color: lineColor.NEOPLY,
     intro:
       "The team behind the NEOPIN wallet. I joined to build its DeFi service, and kept running it after the team moved to Abu Dhabi as H LAB in November 2022.",
     slugs: ["neopin-defi"],
   },
   {
-    id: "hlab",
-    nav: "H LAB",
-    meta: "Nov 2022 – now · Abu Dhabi, UAE",
-    title: "H LAB",
+    id: "neowiz",
+    meta: "Apr 2018 – Dec 2021 · Seoul, Korea",
+    title: "Neowiz",
+    /** forest, hiking */
+    ground: "#e1efdc",
+    color: lineColor.Neowiz,
     intro:
-      "The same team, now in Abu Dhabi. After NEOPIN DeFi I built a multichain staking service, a real estate platform, a bulk token sender, an AI chess tournament and now a custody and OTC platform.",
-    slugs: ["stablez", "dubai-real-estate", "megasender", "ai-chess", "custody-otc"],
+      "Joined as an intern in 2018 and spent three and a half years as a frontend engineer, building blockchain casino games and moving the Pmang web services to AWS.",
+    slugs: ["pmang-aws", "blockchain-casino"],
   },
-  { id: "about", nav: "About", meta: "", title: "", intro: "", slugs: [] as string[] },
 ] as const;
 
-const sectionIds = legs.map((l) => l.id);
-const NAV_ID = "journey-nav";
+/** The topmost screen of each of the five trip stages, in trip order: walk (university), hike (Neowiz), scooter
+ *  (NEOPLY), SUV (H LAB), camp (About). */
+const stageIds = ["school", "neowiz", "neoply", "hlab", "about"];
+/** Every project in trip order (oldest first), for the station numbers: station 01 is the first job, at the bottom. */
+const tripOrder = legs.flatMap((l) => l.slugs as readonly string[]).reverse();
 const SEEN_KEY = "journey-intro-seen";
 /** The first-visit script adds this style to <head> (not an attribute on a React element, which would break
  *  hydration); the page removes it once it has taken over. */
@@ -50,49 +69,23 @@ const STYLE_ID = "journey-intro-style";
 /** Runs before the page paints on a first visit, so the page starts below the screen instead of flashing. */
 const introScript = `try{var n=performance.getEntriesByType("navigation")[0];if(!sessionStorage.getItem("${SEEN_KEY}")&&!location.hash&&!(n&&(n.type==="reload"||n.type==="back_forward"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.id="${STYLE_ID}";s.textContent="#journey-page{transform:translateY(100dvh)}";document.head.appendChild(s)}}catch(e){}`;
 
-function ProjectBlock({ p }: { p: Project }) {
-  return (
-    <article className="grid gap-6">
-      <ProjectImage src={p.image} alt={p.title} code={p.code} sizes="(min-width: 768px) 46rem, 100vw" className="aspect-[16/10] w-full rounded-2xl bg-black/5" fit="contain" />
-      <div className="grid gap-4">
-        <p className="text-base text-muted">
-          {p.companyLabel} · {p.period}
-        </p>
-        <h3 className="text-3xl leading-tight tracking-[-0.02em] sm:text-4xl">{p.title}</h3>
-        <p className="text-lg leading-relaxed text-ink/75">{p.summary}</p>
-        <ul className="grid gap-2 text-lg leading-relaxed">
-          {p.did.map((d) => (
-            <li key={d} className="grid grid-cols-[1.5rem_1fr]">
-              <span aria-hidden className="mt-[0.8em] h-px w-3.5 bg-ink/40" />
-              {d}
-            </li>
-          ))}
-        </ul>
-        <ul className="flex flex-wrap gap-2 pt-1">
-          {p.skills.map((s) => (
-            <li key={s} className="rounded-full bg-black/[0.05] px-3 py-1 text-sm">
-              {s}
-            </li>
-          ))}
-        </ul>
-        <Link
-          href={`/projects/${p.slug}`}
-          className="group inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-ink px-6 text-lg text-inv-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
-        >
-          More details
-          <span aria-hidden className="transition-transform group-hover:translate-x-1">
-            →
-          </span>
-        </Link>
-      </div>
-    </article>
-  );
-}
+/** One full screen: clears the travel scene at the bottom, content centred vertically. */
+const screen =
+  "relative grid min-h-dvh content-center border-t-2 border-[#22203a]/10 pl-14 pr-5 pt-14 sm:pl-20 sm:pr-10 lg:px-28";
+/* Side padding leaves a lane for the subway line on the left (phones) or on both sides (desktop). */ const screenBottom =
+  {
+    paddingBottom: `calc(max(${cfg.sceneMinPx}px, ${cfg.sceneHeight}) + 2.5rem)`,
+  };
 
 export default function JourneyPrototype() {
   const page = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+  const mainRef = useRef<HTMLElement>(null);
+  const playIntro = useRef<boolean | null>(null);
+  const [showTop, setShowTop] = useState(false);
   const [showScene, setShowScene] = useState(false);
+  /** True while the first-visit intro plays; the floating button then offers "Skip intro". */
+  const [intro, setIntro] = useState(false);
+  const skip = useRef<() => void>(() => {});
 
   // First-visit intro: the whole page rises from the bottom and settles, then the travel scene appears.
   // A reload, a link straight to a section, back/forward and reduced motion skip it and keep the scroll position.
@@ -101,15 +94,17 @@ export default function JourneyPrototype() {
     if (!el) return;
     const early = document.getElementById(STYLE_ID);
     // The same rule as the inline script, checked again here: it also covers client-side navigation (where the
-    // inline script does not run), and it gives the same answer when React runs this effect twice in development.
+    // inline script does not run). The answer is kept in a ref, because the first run scrolls to the bottom and
+    // React runs this effect twice in development; the second run must not read that scroll as the reader's.
     const n = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const play =
+    playIntro.current ??=
       !sessionStorage.getItem(SEEN_KEY) &&
       !location.hash &&
       n?.type !== "reload" &&
       n?.type !== "back_forward" &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches &&
       window.scrollY === 0;
+    const play = playIntro.current;
     if (!play) {
       early?.remove();
       const t = setTimeout(() => setShowScene(true), 0);
@@ -117,118 +112,245 @@ export default function JourneyPrototype() {
     }
     el.style.transform = "translateY(100dvh)";
     early?.remove();
+    const t0 = setTimeout(() => setIntro(true), 0);
+    // Open at the bottom, where the trip starts. The transform adds overflow, so measure the page itself.
+    const bottom = () => Math.max(0, el.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: bottom(), behavior: "instant" });
     let cancelled = false;
+    let raf = 0;
+    let rise: Animation | null = null;
+    const stopAuto = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      setIntro(false);
+      for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.removeEventListener(ev, stopAuto);
+    };
     const firstImages = Array.from(el.querySelectorAll("img")).slice(0, 2);
     const ready = Promise.all([document.fonts?.ready, ...firstImages.map((img) => img.decode().catch(() => {}))]);
     const wait = new Promise((r) => setTimeout(r, cfg.intro.maxWaitMs));
     Promise.race([ready, wait]).then(() => {
       if (cancelled) return;
-      const anim = el.animate([{ transform: "translateY(100dvh)" }, { transform: "translateY(0)" }], {
+      const anim = (rise = el.animate([{ transform: "translateY(100dvh)" }, { transform: "translateY(0)" }], {
         duration: cfg.intro.riseMs,
         easing: "cubic-bezier(0.16, 1, 0.3, 1)",
         fill: "forwards",
-      });
+      }));
       anim.finished.then(() => {
         if (cancelled) return;
         el.style.transform = "";
         anim.cancel();
         sessionStorage.setItem(SEEN_KEY, "1");
         setShowScene(true);
+        // Then scroll back up to the top, so the trip plays from the university to now and reading starts at the top.
+        for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"])
+          window.addEventListener(ev, stopAuto, { passive: true });
+        setTimeout(() => {
+          if (cancelled) return;
+          const from = window.scrollY;
+          const t0 = performance.now();
+          const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+          const step = (now: number) => {
+            const t = Math.min(1, (now - t0) / cfg.intro.autoScrollMs);
+            window.scrollTo({ top: from * (1 - ease(t)), behavior: "instant" });
+            if (t < 1) raf = requestAnimationFrame(step);
+            else stopAuto();
+          };
+          raf = requestAnimationFrame(step);
+        }, cfg.intro.sceneFadeMs + cfg.intro.autoScrollDelayMs);
       });
     });
+    // "Skip intro": end the rise at once and land at the top, where reading starts.
+    skip.current = () => {
+      cancelled = true;
+      rise?.cancel();
+      stopAuto();
+      el.style.transform = "";
+      sessionStorage.setItem(SEEN_KEY, "1");
+      setShowScene(true);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
     return () => {
       cancelled = true;
+      clearTimeout(t0);
+      stopAuto();
       el.style.transform = "";
     };
   }, []);
 
-  const go = (id: string) => {
+  /** Smooth jump to a section; the address bar gets its #id, so the section can be shared or bookmarked. */
+  const go = (id: string, e?: React.MouseEvent) => {
     const el = document.getElementById(id);
-    const navH = document.getElementById(NAV_ID)?.getBoundingClientRect().height ?? 0;
     if (!el) return;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH, behavior: "smooth" });
+    e?.preventDefault();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + window.scrollY,
+      behavior: reduce ? "instant" : "smooth",
+    });
+    history.replaceState(null, "", `#${id}`);
   };
 
-  const onSection = useCallback((i: number) => setActive(i), []);
+  // "Top" shows once the first screen has scrolled mostly out of view.
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const byLeg = (slugs: readonly string[]) => slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      <div
-        id="journey-page"
-        ref={page}
-        className="min-h-dvh bg-[#f7f4ee] text-ink"
-        style={{ paddingBottom: `calc(max(${cfg.sceneMinPx}px, ${cfg.sceneHeight}) + 4rem)` }}
-      >
-        <nav
-          id={NAV_ID}
-          aria-label="Career"
-          className="fixed inset-x-0 top-0 z-40 border-b border-black/5 bg-[#f7f4ee]/85 backdrop-blur"
+      {/* One floating control above the travel scene: "Skip intro" while the intro plays, then "Top" once the reader
+          has left the first screen. */}
+      {(intro || showTop) && (
+        <button
+          type="button"
+          onClick={() => (intro ? skip.current() : go("about"))}
+          aria-label={intro ? "Skip intro" : "Back to top"}
+          className="fixed right-4 z-40 inline-flex min-h-12 items-center gap-2.5 border-4 border-[#22203a] bg-[#fffaf0] px-4 font-label text-base text-[#22203a] shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none sm:right-8"
+          style={{
+            bottom: `calc(max(${cfg.sceneMinPx}px, ${cfg.sceneHeight}) + 1rem)`,
+          }}
         >
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
-            <Link href="/" className="hidden text-lg tracking-tight sm:block" title="All prototypes">
-              {profile.name}
-            </Link>
-            <ul className="flex items-center gap-1">
-              {legs.map((l, i) => (
-                <li key={l.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(l.id)}
-                    aria-current={active === i ? "step" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-base transition-colors sm:px-4 ${
-                      active === i ? "bg-ink text-inv-ink" : "text-muted hover:bg-black/5 hover:text-ink"
-                    }`}
+          {intro ? (
+            "Skip intro"
+          ) : (
+            <>
+              <PixelIcon name="arrow" className="size-4 -rotate-90" />
+              Top
+            </>
+          )}
+        </button>
+      )}
+      <div id="journey-page" ref={page} className="min-h-dvh bg-[#fffaf0] text-[#22203a]">
+        <main ref={mainRef} className="relative">
+          <SubwayLine hostRef={mainRef} />
+          <section
+            id="about"
+            data-dark
+            className={`${screen} overflow-hidden border-t-0! bg-[linear-gradient(#2b3262_0%,#4c4970_55%,#a86f6f_85%,#e99a68_100%)] text-[#fffaf0] [--ring:#fffaf0]`}
+            style={screenBottom}
+          >
+            <Stars />
+            <div className="relative mx-auto grid w-full max-w-[1600px] gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,1.3fr)] lg:items-center lg:gap-16">
+              <div className="grid gap-8">
+                <p className="flex flex-wrap gap-x-2 font-label text-sm text-[#fffaf0]/85 sm:text-base">
+                  {[profile.role, profile.experience, profile.location].map((t, i) => (
+                    <span key={t} className="whitespace-nowrap">
+                      {i > 0 && <span aria-hidden>· </span>}
+                      {t}
+                    </span>
+                  ))}
+                </p>
+                <h2 className="font-display text-[clamp(4rem,10vw,9rem)] leading-[0.9] [text-shadow:0.05em_0.05em_0_#22203a]">
+                  {profile.name}
+                </h2>
+                <div className="grid max-w-5xl gap-4">
+                  <p className="text-2xl leading-snug sm:text-3xl sm:leading-snug">{profile.summary}</p>
+                  {profile.about.map((line) => (
+                    <p
+                      key={line}
+                      className="text-lg leading-relaxed text-[#fffaf0] [text-shadow:0_1px_2px_rgb(34_32_58/0.6)] sm:text-xl"
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+                <a
+                  href={profile.linkedin.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex min-h-12 w-fit items-center gap-3 border-4 border-[#fffaf0] bg-[#fffaf0] px-5 font-label text-base text-[#22203a] shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                >
+                  Open LinkedIn
+                  <PixelIcon name="arrow" className="size-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+              <NightSky onGo={go} />
+            </div>
+          </section>
+          {legs.slice(1).map((l) => (
+            <section key={l.id} id={l.id} style={{ background: l.ground }}>
+              <header className={screen} style={screenBottom}>
+                <div className="mx-auto grid w-full max-w-[1600px] gap-6">
+                  <p className="font-label text-sm text-[#22203a]/70 sm:text-base">{l.meta}</p>
+                  <h2
+                    className="font-display text-[clamp(4.5rem,13vw,12rem)] leading-[0.9]"
+                    style={{ textShadow: `0.05em 0.05em 0 ${l.color}` }}
                   >
-                    {l.nav}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-
-        <main className="mx-auto grid max-w-3xl px-5 pt-16 sm:px-8">
-          {legs.slice(0, 3).map((l) => (
-            <section key={l.id} id={l.id} className="grid gap-20 border-b border-black/10 py-20 sm:py-28">
-              <header className="grid gap-5">
-                <p className="text-base text-muted sm:text-lg">{l.meta}</p>
-                <h2 className="text-6xl leading-[0.95] tracking-[-0.04em] sm:text-8xl">{l.title}</h2>
-                <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{l.intro}</p>
+                    {l.title}
+                  </h2>
+                  <p className="max-w-5xl text-2xl leading-snug sm:text-3xl sm:leading-snug">{l.intro}</p>
+                  <ol className="flex flex-wrap gap-2 pt-4">
+                    {byLeg(l.slugs).map((p) => (
+                      <li key={p.slug}>
+                        <a
+                          href={`#project-${p.slug}`}
+                          onClick={(e) => go(`project-${p.slug}`, e)}
+                          className="inline-flex min-h-11 items-center gap-2.5 border-4 text-left border-[#22203a] bg-[#fffaf0] px-3.5 text-base shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                        >
+                          <span
+                            className="px-1.5 font-label text-sm text-white tabular-nums"
+                            style={{
+                              background: badgeColor[l.title as Company],
+                            }}
+                          >
+                            {p.period}
+                          </span>
+                          {p.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </header>
               {byLeg(l.slugs).map((p) => (
-                <ProjectBlock key={p.slug} p={p} />
+                <StationScreen
+                  key={p.slug}
+                  p={p}
+                  n={tripOrder.indexOf(p.slug) + 1}
+                  screen={screen}
+                  screenBottom={screenBottom}
+                />
               ))}
             </section>
           ))}
 
-          <section id="about" className="grid gap-8 py-20 sm:py-28">
-            <p className="text-base text-muted sm:text-lg">
-              {profile.role} · {profile.experience} · {profile.location}
-            </p>
-            <h2 className="text-6xl leading-[0.95] tracking-[-0.04em] sm:text-8xl">{profile.name}</h2>
-            <div className="grid gap-4">
-              <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{profile.summary}</p>
-              {profile.about.map((line) => (
-                <p key={line} className="text-lg leading-relaxed text-ink/75">
-                  {line}
+          <section id="school" className={`${screen} bg-[#eef7e6]`} style={screenBottom}>
+            <div className="mx-auto grid w-full max-w-[1600px] items-center gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+              <div className="grid gap-6">
+                <p className="font-label text-sm text-[#22203a]/75 sm:text-base">
+                  Where the trip starts · {profile.education.period}
                 </p>
-              ))}
+                <h2 className="font-display text-[clamp(3rem,8vw,6rem)] leading-[0.95]">{profile.education.school}</h2>
+                <p className="max-w-3xl text-2xl leading-snug sm:text-3xl sm:leading-snug">
+                  {profile.education.degree}
+                </p>
+                <a
+                  href={profile.linkedin.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex min-h-12 w-fit items-center gap-3 border-4 border-[#22203a] bg-[#22203a] px-5 font-label text-base text-[#fffaf0] shadow-[4px_4px_0_0_#9b3d4a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#9b3d4a] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                >
+                  Open LinkedIn
+                  <PixelIcon name="arrow" className="size-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+              <Image
+                src="/logos/konkuk.png"
+                alt=""
+                width={360}
+                height={360}
+                className="hidden w-[min(100%,20rem)] justify-self-center opacity-90 lg:block"
+              />
             </div>
-            <a
-              href={profile.linkedin.href}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-12 w-fit items-center rounded-full bg-ink px-6 text-lg text-inv-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
-            >
-              Open LinkedIn
-            </a>
           </section>
         </main>
       </div>
 
-      <TravelScene sectionIds={sectionIds} navId={NAV_ID} show={showScene} onSection={onSection} />
+      <TravelScene stageIds={stageIds} show={showScene} />
     </>
   );
 }

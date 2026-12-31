@@ -33,6 +33,8 @@ export type Project = {
   background?: string;
   /** Scroll page only: pictures that take turns as the background, fading one into the next. Overrides image there. */
   images?: string[];
+  /** Journey page only: a looping screen recording shown in the window instead of the still picture */
+  video?: { src: string; poster: string; w: number; h: number };
   detail: {
     overview: string;
     work: string[];
@@ -259,6 +261,7 @@ export const projects: Project[] = [
     title: "Stablez",
     code: "STZ",
     image: "/projects/stablez.png",
+    video: { src: "/projects/stablez-staking.mp4", poster: "/projects/stablez-staking-poster.jpg", w: 1600, h: 1184 },
     start: 2024.75,
     end: 2025.85,
     period: "2024 – 2025",
@@ -307,8 +310,8 @@ export const projects: Project[] = [
     companyLabel: "NEOPLY → H LAB",
     title: "NEOPIN DeFi",
     code: "NPT",
-    image: "/projects/neopin-swap.avif",
-    images: ["/projects/neopin-swap.avif", "/projects/neopin-staking.jpg", "/projects/neopin-pool.jpg"],
+    image: "/projects/neopin-full-swap.avif",
+    images: ["/projects/neopin-full-swap.avif", "/projects/neopin-staking.jpg", "/projects/neopin-pool.jpg"],
     background: "/projects/bg/neopin-swap.png",
     start: 2022.3,
     end: 2025.2,
@@ -348,7 +351,7 @@ export const projects: Project[] = [
         },
       ],
       screens: [
-        { src: "/projects/neopin-swap.avif", alt: "Swap" },
+        { src: "/projects/neopin-full-swap.avif", alt: "Swap" },
         { src: "/projects/neopin-staking.jpg", alt: "Staking" },
         { src: "/projects/neopin-pool.jpg", alt: "Pool" },
       ],
@@ -360,7 +363,7 @@ export const projects: Project[] = [
     companyLabel: "Neowiz",
     title: "Blockchain casino platform",
     code: "BET",
-    image: "/projects/blockchain-casino-astra2.jpg",
+    image: "/projects/blockchain-casino-pixel.jpg",
     start: 2019.5,
     end: 2021.3,
     period: "2019 – 2021",
@@ -394,7 +397,7 @@ export const projects: Project[] = [
           fix: "Replaced it with an SVG Gaussian blur filter.",
         },
       ],
-      screens: [{ src: "/projects/blockchain-casino-astra2.jpg", alt: "Big Wheel with crypto coins, chips, dice and a chain of blocks" }, { alt: "Big Wheel" }, { alt: "Portal" }],
+      screens: [{ src: "/projects/blockchain-casino-pixel.jpg", alt: "Pixel art: a slot machine between a Big Wheel and dice with poker chips, linked by chains" }, { alt: "Big Wheel" }, { alt: "Portal" }],
     },
   },
   {
@@ -403,7 +406,7 @@ export const projects: Project[] = [
     companyLabel: "Neowiz",
     title: "Pmang web migration to AWS",
     code: "AWS",
-    image: "/projects/pmang-aws-astra2.jpg",
+    image: "/projects/pmang-aws-pixel.jpg",
     start: 2021.5,
     end: 2021.85,
     period: "2021",
@@ -431,7 +434,7 @@ export const projects: Project[] = [
           fix: "Found and removed the header.",
         },
       ],
-      screens: [{ src: "/projects/pmang-aws-astra2.jpg", alt: "A server rack carrying containers, poker chips and an ace of spades up to a cloud" }],
+      screens: [{ src: "/projects/pmang-aws-pixel.jpg", alt: "Pixel art: containers rising from a server rack into a cloud holding a spade card and poker chips" }],
     },
   },
 ];
