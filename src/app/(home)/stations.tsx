@@ -65,7 +65,7 @@ function Dot({ n, c }: { n: number; c: string }) {
       aria-hidden
       data-station
       style={{ "--c": c } as CSSProperties}
-      className={`absolute top-28 z-10 size-8 border-[6px] border-(--c) transition-colors duration-300 data-[on=1]:bg-(--c) bg-[#fffaf0] left-3 sm:left-5 ${right ? "lg:left-auto lg:right-8" : "lg:left-8"}`}
+      className={`absolute top-28 z-10 size-6 border-[5px] border-(--c) transition-colors duration-300 data-[on=1]:bg-(--c) bg-[#fffaf0] left-1.5 sm:left-5 sm:size-8 sm:border-[6px] ${right ? "lg:left-auto lg:right-8" : "lg:left-8"}`}
     />
   );
 }
@@ -92,7 +92,7 @@ function Title({ children, className = "" }: { children: ReactNode; className?: 
 /** Work items with a square pixel bullet in the line colour. */
 function Did({ p, c }: { p: Project; c: string }) {
   return (
-    <ul className="grid gap-2.5 text-lg leading-relaxed">
+    <ul className="grid gap-2.5 text-base leading-relaxed sm:text-lg">
       {p.did.map((d) => (
         <li key={d} className="grid grid-cols-[1.5rem_1fr]">
           <span aria-hidden className="mt-[0.6em] size-2.5" style={{ background: c }} />
@@ -487,8 +487,8 @@ function StationLayout({ p, c, num, badge, ...rest }: Props & { c: string; num: 
               Working on it now
             </span>
           )}
-          <Title className="text-4xl sm:text-6xl">{p.title}</Title>
-          <p className="text-xl leading-relaxed text-[#22203a]/80">{p.summary}</p>
+          <Title className="text-[1.75rem] sm:text-6xl">{p.title}</Title>
+          <p className="text-base leading-relaxed text-[#22203a]/80 sm:text-xl">{p.summary}</p>
           <Did p={p} c={c} />
           <Skills p={p} />
           <Details p={p} c={c} badge={badge} />
@@ -496,7 +496,20 @@ function StationLayout({ p, c, num, badge, ...rest }: Props & { c: string; num: 
         {Scene ? (
           <Scene alt={p.detail.screens[0]?.alt ?? p.title} className={`w-full max-w-[60dvh] justify-self-center ${frame}`} />
         ) : screenshot && p.images && p.images.length > 1 ? (
-          fadeWindows.has(p.slug) ? <FadeWindow p={p} shots={p.images} /> : <WindowStack p={p} shots={p.images} />
+          fadeWindows.has(p.slug) ? (
+            <FadeWindow p={p} shots={p.images} />
+          ) : (
+            // Phones get one full-width fading window: stacked windows would give most of a narrow screen to the
+            // windows peeking out behind the front one.
+            <>
+              <div className="grid grid-cols-[minmax(0,1fr)] sm:hidden">
+                <FadeWindow p={p} shots={p.images} />
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)] max-sm:hidden">
+                <WindowStack p={p} shots={p.images} />
+              </div>
+            </>
+          )
         ) : p.video ? (
           <VideoWindow p={p} video={p.video} />
         ) : screenshot ? (

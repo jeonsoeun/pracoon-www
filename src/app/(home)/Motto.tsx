@@ -83,7 +83,7 @@ export function Motto({ loading, fillMs }: { loading: boolean; fillMs: number })
               <span>You only live once.</span>
               <span>Give it your best.</span>
             </h2>
-            <p lang="ko" className="text-2xl leading-snug sm:text-3xl">
+            <p lang="ko" className="text-lg leading-snug sm:text-3xl">
               한번 사는 인생, 최선을 다하자
             </p>
           </div>

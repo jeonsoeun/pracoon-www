@@ -82,7 +82,9 @@ export const journeyConfig = {
   windSpeed: 1,
 
   /** Phones (narrower than `below` CSS pixels): fewer, bigger pixels and fewer props */
-  mobile: { below: 640, pixelRows: 36, density: 0.6 },
+  /** Phones (narrower than `below` px, Tailwind's `sm`): the scene is `sceneHeightPx` tall, so it covers less of
+   *  a small screen; 60 px still fits the 24 px sprites at every pixel density. */
+  mobile: { below: 640, pixelRows: 36, density: 0.6, sceneHeightPx: 60 },
 
   /** Swap any placeholder for a sprite sheet by setting `src` (e.g. "/journey/girl-walk.png") */
   sprites: {

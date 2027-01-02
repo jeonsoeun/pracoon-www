@@ -72,10 +72,10 @@ const introScript = `try{var n=performance.getEntriesByType("navigation")[0];if(
 
 /** One full screen: clears the travel scene at the bottom, content centred vertically. */
 const screen =
-  "relative grid min-h-dvh content-center border-t-2 border-[#22203a]/10 pl-14 pr-5 pt-14 sm:pl-20 sm:pr-10 lg:px-28";
+  "relative grid min-h-dvh content-center border-t-2 border-[#22203a]/10 pl-10 pr-5 pt-14 sm:pl-20 sm:pr-10 lg:px-28";
 /* Side padding leaves a lane for the subway line on the left (phones) or on both sides (desktop). */ const screenBottom =
   {
-    paddingBottom: `calc(max(${cfg.sceneMinPx}px, ${cfg.sceneHeight}) + 2.5rem)`,
+    paddingBottom: "calc(var(--scene-h) + 2.5rem)",
   };
 
 export default function JourneyPrototype() {
@@ -207,23 +207,21 @@ export default function JourneyPrototype() {
     <>
       <script dangerouslySetInnerHTML={{ __html: introScript }} />
       {/* One floating control above the travel scene: "Skip intro" while the intro plays, then "Top" once the reader
-          has left the first screen. */}
+          has left the first screen. On phones it sits inside the scene's strip and "Top" shows only its arrow, so it
+          never covers the text column. */}
       {(intro || showTop) && (
         <button
           type="button"
           onClick={() => (intro ? skip.current() : go("about"))}
           aria-label={intro ? "Skip intro" : "Back to top"}
-          className="fixed right-4 z-40 inline-flex min-h-12 items-center gap-2.5 border-4 border-[#22203a] bg-[#fffaf0] px-4 font-label text-base text-[#22203a] shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none sm:right-8"
-          style={{
-            bottom: `calc(max(${cfg.sceneMinPx}px, ${cfg.sceneHeight}) + 1rem)`,
-          }}
+          className={`fixed right-4 bottom-[calc(var(--scene-h)+1rem)] z-40 inline-flex min-h-12 items-center justify-center gap-2.5 border-4 border-[#22203a] bg-[#fffaf0] px-4 font-label max-sm:bottom-2 max-sm:min-h-11 ${intro ? "" : "max-sm:w-11 max-sm:px-0"} text-base text-[#22203a] shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none sm:right-8`}
         >
           {intro ? (
             "Skip intro"
           ) : (
             <>
               <PixelIcon name="arrow" className="size-4 -rotate-90" />
-              Top
+              <span className="max-sm:sr-only">Top</span>
             </>
           )}
         </button>
@@ -248,15 +246,15 @@ export default function JourneyPrototype() {
                     </span>
                   ))}
                 </p>
-                <h2 className="font-display text-[clamp(4rem,10vw,9rem)] leading-[0.9] [text-shadow:0.05em_0.05em_0_#22203a]">
+                <h2 className="font-display text-[clamp(2.75rem,10vw,9rem)] leading-[0.9] [text-shadow:0.05em_0.05em_0_#22203a]">
                   {profile.name}
                 </h2>
                 <div className="grid max-w-5xl gap-4">
-                  <p className="text-2xl leading-snug sm:text-3xl sm:leading-snug">{profile.summary}</p>
+                  <p className="text-xl leading-snug sm:text-3xl sm:leading-snug">{profile.summary}</p>
                   {profile.about.map((line) => (
                     <p
                       key={line}
-                      className="text-lg leading-relaxed text-[#fffaf0] [text-shadow:0_1px_2px_rgb(34_32_58/0.6)] sm:text-xl"
+                      className="text-base leading-relaxed text-[#fffaf0] [text-shadow:0_1px_2px_rgb(34_32_58/0.6)] sm:text-xl"
                     >
                       {line}
                     </p>
@@ -277,26 +275,27 @@ export default function JourneyPrototype() {
           </section>
           {legs.slice(1).map((l) => (
             <section key={l.id} id={l.id} style={{ background: l.ground }}>
-              <header className={screen} style={screenBottom}>
+              {/* On phones a company's header is only as tall as its text, instead of a full screen with empty space. */}
+              <header className={`${screen} max-sm:min-h-0`} style={screenBottom}>
                 <div className="mx-auto grid w-full max-w-[1600px] gap-6">
                   <p className="font-label text-sm text-[#22203a]/70 sm:text-base">{l.meta}</p>
                   <h2
-                    className="font-display text-[clamp(4.5rem,13vw,12rem)] leading-[0.9]"
+                    className="font-display text-[clamp(3rem,13vw,12rem)] leading-[0.9]"
                     style={{ textShadow: `0.05em 0.05em 0 ${l.color}` }}
                   >
                     {l.title}
                   </h2>
-                  <p className="max-w-5xl text-2xl leading-snug sm:text-3xl sm:leading-snug">{l.intro}</p>
+                  <p className="max-w-5xl text-lg leading-snug sm:text-3xl sm:leading-snug">{l.intro}</p>
                   <ol className="flex flex-wrap gap-2 pt-4">
                     {byLeg(l.slugs).map((p) => (
                       <li key={p.slug}>
                         <a
                           href={`#project-${p.slug}`}
                           onClick={(e) => go(`project-${p.slug}`, e)}
-                          className="inline-flex min-h-11 items-center gap-2.5 border-4 text-left border-[#22203a] bg-[#fffaf0] px-3.5 text-base shadow-[4px_4px_0_0_#22203a] transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                          className="inline-flex min-h-11 items-center gap-2.5 border-4 text-left border-[#22203a] bg-[#fffaf0] px-3.5 text-sm shadow-[4px_4px_0_0_#22203a] sm:text-base transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#22203a] active:translate-x-1 active:translate-y-1 active:shadow-none"
                         >
                           <span
-                            className="px-1.5 font-label text-sm text-white tabular-nums"
+                            className="shrink-0 px-1.5 font-label text-xs whitespace-nowrap sm:text-sm text-white tabular-nums"
                             style={{
                               background: badgeColor[l.title as Company],
                             }}
@@ -328,8 +327,8 @@ export default function JourneyPrototype() {
                 <p className="font-label text-sm text-[#22203a]/75 sm:text-base">
                   Where the trip starts · {profile.education.period}
                 </p>
-                <h2 className="font-display text-[clamp(3rem,8vw,6rem)] leading-[0.95]">{profile.education.school}</h2>
-                <p className="max-w-3xl text-2xl leading-snug sm:text-3xl sm:leading-snug">
+                <h2 className="font-display text-[clamp(2.25rem,8vw,6rem)] leading-[0.95]">{profile.education.school}</h2>
+                <p className="max-w-3xl text-lg leading-snug sm:text-3xl sm:leading-snug">
                   {profile.education.degree}
                 </p>
                 <a

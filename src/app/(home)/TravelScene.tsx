@@ -546,7 +546,7 @@ export function TravelScene({
       aria-hidden
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 transition-[opacity,translate] ease-out"
       style={{
-        height: `max(${cfg.sceneMinPx}px, ${cfg.sceneHeight})`,
+        height: "var(--scene-h)",
         opacity: show ? 1 : 0,
         translate: show ? "0 0" : "0 30%",
         transitionDuration: `${cfg.intro.sceneFadeMs}ms`,
