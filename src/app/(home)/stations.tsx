@@ -119,12 +119,16 @@ function Skills({ p }: { p: Project }) {
   );
 }
 
-/** Pixel size of every project picture, so each one is shown at its own shape (never cropped or letterboxed). */
+/** Pixel size of every project picture, used for the full-size view and for pictures shown at their own shape. */
 const dims: Record<string, [number, number]> = {
   "/projects/custody-otc.png": [1440, 1198],
+  "/projects/custody-otc-dashboard.png": [1440, 881],
+  "/projects/ai-chess-stake.png": [2502, 2508],
+  "/projects/ai-chess-board.png": [1776, 1188],
+  "/projects/dubai-real-estate-detail.png": [1950, 1513],
   "/projects/megasender.png": [1185, 988],
   "/projects/ai-chess-home.png": [1886, 1238],
-  "/projects/dubai-real-estate.png": [1804, 1520],
+  "/projects/dubai-real-estate.png": [1804, 1307],
   "/projects/stablez.png": [1334, 988],
   "/projects/neopin-full-swap.avif": [1536, 906],
   "/projects/neopin-staking.jpg": [1536, 935],
@@ -132,12 +136,14 @@ const dims: Record<string, [number, number]> = {
   "/projects/blockchain-casino-pixel.jpg": [1254, 1254],
   "/projects/pmang-aws-pixel.jpg": [1254, 1254],
 };
-/** Share of a picture's height hidden at its top. The real estate screenshot hides the unreleased product's logo. */
-const cropTop: Record<string, number> = { "/projects/dubai-real-estate.png": 0.14 };
+/** Every website screenshot window has this one shape, so the windows do not change size from station to station. A
+ *  screenshot of another shape is cut to fit (anchored at its top), never letterboxed. */
+const SHOT_RATIO = "3 / 2";
+/** A window is as wide as its column but never taller than 60% of the screen (60dvh × 3/2 = 90dvh wide). */
+const windowWidth = "w-full max-w-[90dvh]";
 
-/** The picture itself, with any top crop applied, inside a box that carries the frame, so the frame hugs what shows. */
+/** The picture itself inside a box that carries the frame, so the frame hugs what shows. */
 function Pic({ src, alt, w, h, sizes, className, boxClass, cover }: { src: string; alt: string; w: number; h: number; sizes: string; className: string; boxClass: string; cover?: boolean }) {
-  const crop = cropTop[src] ?? 0;
   if (cover)
     return (
       <span className={`relative block w-full overflow-hidden ${boxClass}`}>
@@ -152,7 +158,6 @@ function Pic({ src, alt, w, h, sizes, className, boxClass, cover }: { src: strin
         width={w}
         height={h}
         sizes={sizes}
-        style={crop ? { marginTop: `-${((crop * h) / w) * 100}%` } : undefined}
         className={`block h-auto w-auto max-w-full ${className}`}
       />
     </span>
@@ -217,11 +222,27 @@ function Station({ p, n, c, screen, screenBottom, children }: Props & { c: strin
 /** Animated pixel scenes that replace a project's still picture on this page. */
 const scenes: Record<string, typeof CasinoScene> = { "blockchain-casino": CasinoScene, "pmang-aws": AwsScene };
 
+/** Projects whose screenshots take turns in one window (a cross-fade) instead of a stack of windows. */
+const fadeWindows = new Set(["custody-otc"]);
+
 /** Pictures that are not screenshots of a website (generated stand-ins): shown in a plain frame, not a window. */
 const notScreens = new Set(["/projects/blockchain-casino-pixel.jpg", "/projects/pmang-aws-pixel.jpg"]);
 
-/** The last word of a screenshot's file name, capitalised, used as its screen name ("neopin-full-swap.avif" is "Swap"). */
+/** Screen names shown in a window's title bar, where the file name's last word would not read well. */
+const screenLabels: Record<string, string> = {
+  "/projects/custody-otc.png": "OTC orders",
+  "/projects/custody-otc-dashboard.png": "Dashboard",
+  "/projects/ai-chess-home.png": "Home",
+  "/projects/ai-chess-stake.png": "Stakes",
+  "/projects/ai-chess-board.png": "Game",
+  "/projects/dubai-real-estate.png": "Map",
+  "/projects/dubai-real-estate-detail.png": "Listing",
+};
+
+/** A screenshot's screen name: its label above, else the last word of its file name, capitalised
+ *  ("neopin-full-swap.avif" is "Swap"). */
 const screenName = (src: string) => {
+  if (screenLabels[src]) return screenLabels[src];
   const word = src.split("/").pop()!.replace(/\.\w+$/, "").split("-").pop()!;
   return word[0].toUpperCase() + word.slice(1);
 };
@@ -233,7 +254,7 @@ function WindowBar({ title, children }: { title: string; children?: ReactNode })
       <span className="size-3.5" style={{ background: lineColor.Neowiz }} />
       <span className="size-3.5" style={{ background: lineColor["H LAB"] }} />
       <span className="size-3.5" style={{ background: lineColor.NEOPLY }} />
-      <span className="ml-2 font-label text-sm text-[#22203a]/75">{title}</span>
+      <span className="ml-2 min-w-0 flex-1 truncate font-label text-sm text-[#22203a]/75">{title}</span>
       {children}
     </div>
   );
@@ -242,9 +263,78 @@ function WindowBar({ title, children }: { title: string; children?: ReactNode })
 /** A website screenshot in a pixel browser window. */
 function Window({ p }: { p: Project }) {
   return (
-    <div className={`w-fit max-w-full justify-self-center bg-[#fffaf0] ${frame}`}>
+    <div className={`${windowWidth} justify-self-center bg-[#fffaf0] ${frame}`} style={{ ["--shot-ratio" as string]: SHOT_RATIO }}>
       <WindowBar title={p.title} />
-      <Shot p={p} sizes="(min-width:1024px) 50vw, 100vw" />
+      <Shot p={p} sizes="(min-width:1024px) 50vw, 100vw" cover className="aspect-(--shot-ratio)" />
+    </div>
+  );
+}
+
+/** How long each screen of a cross-fading window stays up, and how long the fade to the next one takes. */
+const FADE_HOLD_MS = 3800;
+const FADE_S = 0.9;
+
+/** Several screenshots of one project in a single window: every few seconds the screen fades into the next one.
+ *  Pointing at the window or focusing inside it pauses the cycle; the numbered buttons in the bar pick a screen.
+ *  Under reduced motion the screens change only through those buttons, without a fade. */
+function FadeWindow({ p, shots }: { p: Project; shots: string[] }) {
+  const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce || paused) return;
+    const t = setTimeout(() => setAt((k) => (k + 1) % shots.length), FADE_HOLD_MS);
+    return () => clearTimeout(t);
+  }, [reduce, paused, at, shots.length]);
+
+  return (
+    <div
+      className={`${windowWidth} justify-self-center bg-[#fffaf0] ${frame}`}
+      style={{ ["--shot-ratio" as string]: SHOT_RATIO }}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <WindowBar title={`${p.title} · ${screenName(shots[at])}`}>
+        <span className="flex shrink-0 gap-1.5">
+          {shots.map((src, k) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setAt(k)}
+              aria-label={`Show the ${screenName(src)} screen`}
+              aria-pressed={k === at}
+              className="grid size-8 place-items-center border-2 border-[#22203a] font-label text-sm text-[#22203a] transition-colors hover:bg-[#22203a]/10 aria-pressed:bg-[#22203a] aria-pressed:text-[#fffaf0]"
+            >
+              {k + 1}
+            </button>
+          ))}
+        </span>
+      </WindowBar>
+      <div className="grid">
+        {shots.map((src, k) => (
+          <motion.div
+            key={src}
+            inert={k !== at}
+            aria-hidden={k !== at}
+            className="col-start-1 row-start-1"
+            initial={false}
+            animate={{ opacity: k === at ? 1 : 0 }}
+            transition={{ duration: reduce ? 0 : FADE_S, ease: "easeInOut" }}
+          >
+            <Shot
+              p={p}
+              src={src}
+              alt={`${p.title}: ${screenName(src)} screen`}
+              sizes="(min-width:1024px) 50vw, 100vw"
+              cover
+              className="aspect-(--shot-ratio)"
+            />
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -267,7 +357,7 @@ function VideoWindow({ p, video }: { p: Project; video: NonNullable<Project["vid
     else v.pause();
   };
   return (
-    <div className={`w-fit max-w-full justify-self-center bg-[#fffaf0] ${frame}`}>
+    <div className={`${windowWidth} justify-self-center bg-[#fffaf0] ${frame}`}>
       <WindowBar title={p.title}>
         <button
           type="button"
@@ -291,7 +381,8 @@ function VideoWindow({ p, video }: { p: Project; video: NonNullable<Project["vid
         aria-label={`${p.title}: screen recording`}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className="block h-auto max-h-[60dvh] w-auto max-w-full"
+        style={{ aspectRatio: SHOT_RATIO }}
+        className="block h-auto w-full object-cover object-top"
       />
     </div>
   );
@@ -312,7 +403,6 @@ function WindowStack({ p, shots }: { p: Project; shots: string[] }) {
   const [closing, setClosing] = useState(false);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
-  const [w, h] = dims[shots[0]] ?? [1600, 1000];
   const behind = shots.length - 1;
 
   useEffect(() => {
@@ -328,7 +418,7 @@ function WindowStack({ p, shots }: { p: Project; shots: string[] }) {
 
   return (
     <div
-      className="grid w-full justify-self-center"
+      className={`grid grid-cols-[minmax(0,1fr)] ${windowWidth} justify-self-center`}
       style={{ paddingTop: behind * STACK_STEP_PX, paddingRight: behind * STACK_STEP_PX }}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
@@ -344,7 +434,7 @@ function WindowStack({ p, shots }: { p: Project; shots: string[] }) {
             inert={!front}
             aria-hidden={!front}
             className={`col-start-1 row-start-1 bg-[#fffaf0] ${frame}`}
-            style={{ zIndex: shots.length - depth, ["--shot-ratio" as string]: `${w} / ${h}` }}
+            style={{ zIndex: shots.length - depth, ["--shot-ratio" as string]: SHOT_RATIO }}
             initial={false}
             animate={
               leaving
@@ -388,7 +478,7 @@ function StationLayout({ p, c, num, badge, ...rest }: Props & { c: string; num: 
   const Scene = scenes[p.slug];
   return (
     <Station p={p} c={c} {...rest}>
-      <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
         <div className="grid gap-5">
           <Meta p={p} num={num} badge={badge} />
           {current && (
@@ -406,7 +496,7 @@ function StationLayout({ p, c, num, badge, ...rest }: Props & { c: string; num: 
         {Scene ? (
           <Scene alt={p.detail.screens[0]?.alt ?? p.title} className={`w-full max-w-[60dvh] justify-self-center ${frame}`} />
         ) : screenshot && p.images && p.images.length > 1 ? (
-          <WindowStack p={p} shots={p.images} />
+          fadeWindows.has(p.slug) ? <FadeWindow p={p} shots={p.images} /> : <WindowStack p={p} shots={p.images} />
         ) : p.video ? (
           <VideoWindow p={p} video={p.video} />
         ) : screenshot ? (

@@ -31,7 +31,8 @@ export type Project = {
   image?: string;
   /** Full-screen background on the scroll page: a copy widened to the left by scripts/extend-bg.sh */
   background?: string;
-  /** Scroll page only: pictures that take turns as the background, fading one into the next. Overrides image there. */
+  /** Several screenshots. The scroll page fades them as its background (overriding image there); the journey page
+   *  shows them as a stack of windows, or as one window that cross-fades. */
   images?: string[];
   /** Journey page only: a looping screen recording shown in the window instead of the still picture */
   video?: { src: string; poster: string; w: number; h: number };
@@ -52,6 +53,7 @@ export const projects: Project[] = [
     title: "Institutional custody and OTC platform",
     code: "OTC",
     image: "/projects/custody-otc.png",
+    images: ["/projects/custody-otc.png", "/projects/custody-otc-dashboard.png"],
     background: "/projects/bg/custody-otc.png",
     start: 2026.2,
     end: null,
@@ -104,7 +106,7 @@ export const projects: Project[] = [
             "Each section loads on its own and a failed one shows “unavailable”. If the freeze state is unknown, only the actions a freeze would block are locked; balances and history stay open.",
         },
       ],
-      screens: [{ src: "/projects/custody-otc.png", alt: "OTC order desk" }, { alt: "Withdrawal dual approval" }, { alt: "Compliance audit log" }],
+      screens: [{ src: "/projects/custody-otc.png", alt: "OTC order desk" }, { src: "/projects/custody-otc-dashboard.png", alt: "Client portal dashboard" }, { alt: "Withdrawal dual approval" }, { alt: "Compliance audit log" }],
     },
   },
   {
@@ -161,6 +163,7 @@ export const projects: Project[] = [
     title: "Chess tournament platform",
     code: "CHESS",
     image: "/projects/ai-chess-home.png",
+    images: ["/projects/ai-chess-home.png", "/projects/ai-chess-stake.png", "/projects/ai-chess-board.png"],
     background: "/projects/bg/ai-chess-home.png",
     start: 2026.1,
     end: 2026.65,
@@ -206,7 +209,7 @@ export const projects: Project[] = [
             "Before expiring, the sweeper now reads the vault's used nonces and holds the expiry when the RPC fails. Late events undo wrong expiries, and a manual recovery script covers the rest.",
         },
       ],
-      screens: [{ src: "/projects/ai-chess-home.png", alt: "Tournament home" }, { src: "/projects/ai-chess-board.png", alt: "Live game board" }, { alt: "Agent API guide" }],
+      screens: [{ src: "/projects/ai-chess-home.png", alt: "Tournament home" }, { src: "/projects/ai-chess-stake.png", alt: "Tournament size and stake" }, { src: "/projects/ai-chess-board.png", alt: "Live game board" }, { alt: "Agent API guide" }],
     },
   },
   {
@@ -216,6 +219,7 @@ export const projects: Project[] = [
     title: "Dubai real-estate platform",
     code: "MAP",
     image: "/projects/dubai-real-estate.png",
+    images: ["/projects/dubai-real-estate.png", "/projects/dubai-real-estate-detail.png"],
     background: "/projects/bg/dubai-real-estate.png",
     start: 2025.25,
     end: 2025.7,
@@ -258,7 +262,7 @@ export const projects: Project[] = [
           fix: "Recorded in-progress and done states in a ref so the second run stops.",
         },
       ],
-      screens: [{ src: "/projects/dubai-real-estate.png", alt: "Map with listings" }, { alt: "Listing detail chart" }, { alt: "Arabic layout" }],
+      screens: [{ src: "/projects/dubai-real-estate.png", alt: "Map with listings" }, { src: "/projects/dubai-real-estate-detail.png", alt: "Listing detail with price chart" }, { alt: "Arabic layout" }],
     },
   },
   {
