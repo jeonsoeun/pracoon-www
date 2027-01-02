@@ -6,6 +6,7 @@ import { profile } from "@/content/profile";
 import { projects, type Company } from "@/content/projects";
 import { journeyConfig as cfg } from "./config";
 import { badgeColor, lineColor, PixelIcon, Stars, StationScreen, SubwayLine } from "./stations";
+import { Motto } from "./Motto";
 import { NightSky } from "./NightSky";
 import { TravelScene } from "./TravelScene";
 
@@ -67,7 +68,7 @@ const SEEN_KEY = "journey-intro-seen";
 const STYLE_ID = "journey-intro-style";
 
 /** Runs before the page paints on a first visit, so the page starts below the screen instead of flashing. */
-const introScript = `try{var n=performance.getEntriesByType("navigation")[0];if(!sessionStorage.getItem("${SEEN_KEY}")&&!location.hash&&!(n&&(n.type==="reload"||n.type==="back_forward"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.id="${STYLE_ID}";s.textContent="#journey-page{transform:translateY(100dvh)}";document.head.appendChild(s)}}catch(e){}`;
+const introScript = `try{var n=performance.getEntriesByType("navigation")[0];if(!sessionStorage.getItem("${SEEN_KEY}")&&!location.hash&&!(n&&(n.type==="reload"||n.type==="back_forward"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.id="${STYLE_ID}";s.textContent="#journey-page{opacity:0}";document.head.appendChild(s)}}catch(e){}`;
 
 /** One full screen: clears the travel scene at the bottom, content centred vertically. */
 const screen =
@@ -85,9 +86,12 @@ export default function JourneyPrototype() {
   const [showScene, setShowScene] = useState(false);
   /** True while the first-visit intro plays; the floating button then offers "Skip intro". */
   const [intro, setIntro] = useState(false);
+  /** False while the first-visit intro shows "Loading my journey" at the bottom; the motto replaces it after. */
+  const [loaded, setLoaded] = useState(false);
   const skip = useRef<() => void>(() => {});
 
-  // First-visit intro: the whole page rises from the bottom and settles, then the travel scene appears.
+  // First-visit intro: the page opens at the bottom on "Loading my journey". Once loaded, the line turns into the
+  // motto, the travel scene appears and the page scrolls itself to the top.
   // A reload, a link straight to a section, back/forward and reduced motion skip it and keep the scroll position.
   useLayoutEffect(() => {
     const el = page.current;
@@ -110,61 +114,54 @@ export default function JourneyPrototype() {
       const t = setTimeout(() => setShowScene(true), 0);
       return () => clearTimeout(t);
     }
-    el.style.transform = "translateY(100dvh)";
+    // The page stays hidden (as the inline script's style had it) until the loading screen has rendered at the
+    // bottom; the effect on `intro` below shows it.
+    el.style.opacity = "0";
     early?.remove();
     const t0 = setTimeout(() => setIntro(true), 0);
-    // Open at the bottom, where the trip starts. The transform adds overflow, so measure the page itself.
-    const bottom = () => Math.max(0, el.offsetHeight - window.innerHeight);
-    window.scrollTo({ top: bottom(), behavior: "instant" });
     let cancelled = false;
     let raf = 0;
-    let rise: Animation | null = null;
     const stopAuto = () => {
       cancelAnimationFrame(raf);
       raf = 0;
       setIntro(false);
       for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.removeEventListener(ev, stopAuto);
     };
-    const firstImages = Array.from(el.querySelectorAll("img")).slice(0, 2);
-    const ready = Promise.all([document.fonts?.ready, ...firstImages.map((img) => img.decode().catch(() => {}))]);
-    const wait = new Promise((r) => setTimeout(r, cfg.intro.maxWaitMs));
-    Promise.race([ready, wait]).then(() => {
+    // Loading ends once the fonts are ready (the travel scene is drawn in code and needs nothing else), but stays up
+    // at least minLoadingMs so the line can be read, and never waits for the fonts past maxWaitMs.
+    const fonts = Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((r) => setTimeout(r, cfg.intro.maxWaitMs)),
+    ]);
+    const shown = new Promise((r) => setTimeout(r, cfg.intro.minLoadingMs));
+    Promise.all([fonts, shown]).then(() => {
       if (cancelled) return;
-      const anim = (rise = el.animate([{ transform: "translateY(100dvh)" }, { transform: "translateY(0)" }], {
-        duration: cfg.intro.riseMs,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-        fill: "forwards",
-      }));
-      anim.finished.then(() => {
+      // The loading screen turns into the motto, the travel scene appears, and the page scrolls itself to the top,
+      // so the trip plays from the university to now and reading starts at the top.
+      setLoaded(true);
+      sessionStorage.setItem(SEEN_KEY, "1");
+      setShowScene(true);
+      for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"])
+        window.addEventListener(ev, stopAuto, { passive: true });
+      setTimeout(() => {
         if (cancelled) return;
-        el.style.transform = "";
-        anim.cancel();
-        sessionStorage.setItem(SEEN_KEY, "1");
-        setShowScene(true);
-        // Then scroll back up to the top, so the trip plays from the university to now and reading starts at the top.
-        for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"])
-          window.addEventListener(ev, stopAuto, { passive: true });
-        setTimeout(() => {
-          if (cancelled) return;
-          const from = window.scrollY;
-          const t0 = performance.now();
-          const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-          const step = (now: number) => {
-            const t = Math.min(1, (now - t0) / cfg.intro.autoScrollMs);
-            window.scrollTo({ top: from * (1 - ease(t)), behavior: "instant" });
-            if (t < 1) raf = requestAnimationFrame(step);
-            else stopAuto();
-          };
-          raf = requestAnimationFrame(step);
-        }, cfg.intro.sceneFadeMs + cfg.intro.autoScrollDelayMs);
-      });
+        const from = window.scrollY;
+        const start = performance.now();
+        const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / cfg.intro.autoScrollMs);
+          window.scrollTo({ top: from * (1 - ease(t)), behavior: "instant" });
+          if (t < 1) raf = requestAnimationFrame(step);
+          else stopAuto();
+        };
+        raf = requestAnimationFrame(step);
+      }, cfg.intro.autoScrollDelayMs);
     });
-    // "Skip intro": end the rise at once and land at the top, where reading starts.
+    // "Skip intro": end the intro at once and land at the top, where reading starts.
     skip.current = () => {
       cancelled = true;
-      rise?.cancel();
       stopAuto();
-      el.style.transform = "";
+      el.style.opacity = "";
       sessionStorage.setItem(SEEN_KEY, "1");
       setShowScene(true);
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -173,9 +170,16 @@ export default function JourneyPrototype() {
       cancelled = true;
       clearTimeout(t0);
       stopAuto();
-      el.style.transform = "";
+      el.style.opacity = "";
     };
   }, []);
+
+  // Show the page once the loading screen has rendered, at the very bottom, where the trip starts.
+  useLayoutEffect(() => {
+    if (!intro || loaded || !page.current) return;
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    page.current.style.opacity = "";
+  }, [intro, loaded]);
 
   /** Smooth jump to a section; the address bar gets its #id, so the section can be shared or bookmarked. */
   const go = (id: string, e?: React.MouseEvent) => {
@@ -346,6 +350,10 @@ export default function JourneyPrototype() {
                 className="hidden w-[min(100%,20rem)] justify-self-center opacity-90 lg:block"
               />
             </div>
+          </section>
+
+          <section id="start" className={`${screen} bg-[#eef7e6]`} style={screenBottom}>
+            <Motto loading={intro && !loaded} fillMs={cfg.intro.minLoadingMs} />
           </section>
         </main>
       </div>

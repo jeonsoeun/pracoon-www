@@ -23,6 +23,7 @@
 @theme inline {
   --font-display: var(--font-display-face), var(--font-work-sans), system-ui, sans-serif;
   --font-label: var(--font-label-face), ui-monospace, monospace;
+  --font-pixel: var(--font-pixel-face), var(--font-label-face), ui-monospace, monospace;
 }
 
 html {

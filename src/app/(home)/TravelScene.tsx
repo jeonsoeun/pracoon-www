@@ -113,6 +113,8 @@ export function TravelScene({
   show: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** Measures the stage positions again and jumps the trip to the current scroll position. */
+  const remeasure = useRef<() => void>(() => {});
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -514,6 +516,10 @@ export function TravelScene({
 
     measure();
     shown = lastShown = tripAt(window.scrollY);
+    remeasure.current = () => {
+      measure();
+      shown = lastShown = tripAt(window.scrollY);
+    };
     start();
     const ro = new ResizeObserver(() => measure());
     ro.observe(document.documentElement);
@@ -528,6 +534,12 @@ export function TravelScene({
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [stageIds]);
+
+  // The first measurement runs while the first-visit intro still holds the page hidden and scrolled to the bottom;
+  // measure again once the scene is shown, so the trip starts at the walk (stage 0) instead of part-way in.
+  useEffect(() => {
+    if (show) remeasure.current();
+  }, [show]);
 
   return (
     <div

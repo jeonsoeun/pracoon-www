@@ -27,17 +27,17 @@ export const journeyConfig = {
   pixelRows: 44,
 
   intro: {
-    /** First visit: the page rises from the bottom over this long (ms) */
-    riseMs: 1300,
+    /** First visit: "Loading my journey" stays up at least this long (ms), so it can be read */
+    minLoadingMs: 1200,
     /** Then the travel scene appears over this long (ms) */
     sceneFadeMs: 600,
-    /** Give up waiting for fonts and first images after this long (ms) and start anyway */
-    maxWaitMs: 2500,
+    /** Give up waiting for the fonts after this long (ms) and start anyway */
+    maxWaitMs: 2000,
     /** The page opens at the bottom (the start of the trip) and scrolls itself back to the top over this long (ms),
      *  so the trip plays from the first job to now. Any wheel, touch, key or click stops it. */
     autoScrollMs: 5000,
-    /** Pause at the bottom, with the scene visible, before the scroll up starts (ms) */
-    autoScrollDelayMs: 500,
+    /** Pause on the motto, with the scene appearing, before the scroll up starts (ms) */
+    autoScrollDelayMs: 600,
   },
 
   character: {
